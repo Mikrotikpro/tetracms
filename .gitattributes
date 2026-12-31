@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.webp binary
+*.woff2 binary
+*.png binary
+*.ico binary
+*.mo binary
+*.cmsbackup binary

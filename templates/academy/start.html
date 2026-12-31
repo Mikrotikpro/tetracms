@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ site.home_seo_title|default:brand }}{% endblock %}{% block description %}{{ site.home_seo_description }}{% endblock %}
+{% block og_title %}{{ site.home_seo_title|default:brand }}{% endblock %}{% block og_description %}{{ site.home_seo_description }}{% endblock %}
+{% block head %}{{ ld }}{% endblock %}
+{% block content %}<div class="intro"><div class="w"><h1>{{ site.home_title|default:brand }}</h1>{% if site.home_subtitle %}<p>{{ site.home_subtitle }}</p>{% endif %}</div></div>
+<div class="w block">{% if articles %}<ul class="ticks">{% for item in articles %}<li><a class="lnk" href="{{ item.get_absolute_url }}">{{ item.title }}</a></li>{% endfor %}</ul>{% else %}<p>{{ t.blog_empty }}</p>{% endif %}</div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}{% url 'admin:cms_invitation_changelist' as list %}{% include "admin/_crumbs.html" with object_url=list object_name="دعوت همکاران" last="لینک دعوت" %}{% endblock %}
+{% block content %}<section class="ui-card"><p>لینک دعوت <b>{{ invitation.full_name }}</b> (<span class="ui-ltr">{{ invitation.email }}</span>) ساخته شد. آن را کپی کنید و خودتان برایش بفرستید. <b>فقط همین یک بار نشان داده می‌شود</b>، یک بار کار می‌کند و تا {{ hours }} ساعت.</p>
+<div class="ui-field"><label for="invite_link">لینک</label><input id="invite_link" class="ui-ltr" type="text" readonly value="{{ link }}"></div>
+<div class="ui-acts"><a class="ui-btn is-main" href="{% url 'admin:cms_invitation_changelist' %}">فرستادم</a></div></section>{% endblock %}

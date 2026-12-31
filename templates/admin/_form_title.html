@@ -1,0 +1,1 @@
+{% if add %}افزودن {{ opts.verbose_name }}{% elif has_change_permission %}ویرایش {{ opts.verbose_name }}{% else %}{{ opts.verbose_name }}{% endif %}

@@ -1,0 +1,4 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}{% if may_history %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}{{ block.super }}{% if may_close and not is_popup %}<section class="ui-card"><h2>دستگاه‌های واردشده</h2><p>اگر گوشی یا کامپیوتر این شخص گم شده، او را از همه‌جا بیرون بیاورید. بعد با رمز دوباره وارد می‌شود.</p>
+<form method="post" action="{% url 'admin:security_close_sessions' original.pk %}">{% csrf_token %}<div class="ui-acts"><button class="ui-btn">بیرون آوردن از همهٔ دستگاه‌ها</button>{% if has_device %}<a class="ui-btn" href="{% url 'admin:security_reset_two_step' original.pk %}">گوشی‌اش را گم کرده؛ خاموش کردن ورود دومرحله‌ای</a>{% endif %}</div></form></section>{% endif %}{% endblock %}

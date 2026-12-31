@@ -1,0 +1,11 @@
+.env
+__pycache__/
+/backups/
+/videos/
+/incoming/
+/locks/
+/staticfiles/
+db.sqlite3*
+*.key
+*.log
+/setup/

@@ -1,0 +1,6 @@
+{% load fa %}<nav class="ui-nav" aria-label="منوی پنل">
+{% url 'admin:index' as index %}<a href="{{ index }}"{% if request.path == index %} aria-current="page"{% endif %}>خانهٔ پنل</a>
+{% for group in panel_nav %}<details{% if group.current %} open{% endif %}><summary>{{ group.name }}</summary><ul>{% for item in group.items %}
+<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.title }}{% if item.count %}<span class="ui-count">{{ item.count|fa }}<span class="visually-hidden"> منتظر بررسی</span></span>{% endif %}</a></li>{% endfor %}
+</ul></details>
+{% endfor %}</nav>

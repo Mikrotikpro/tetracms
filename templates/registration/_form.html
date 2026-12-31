@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}<div class="w block"><form class="form" method="post">{% csrf_token %}<h1>{% block heading %}{% endblock %}</h1>{% block before %}{% endblock %}
+{{ form.non_field_errors }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+<button class="btn">{% block button %}{% endblock %}</button>{% block after %}{% endblock %}</form></div>{% endblock %}

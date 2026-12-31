@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/content.js' %}" defer></script>{% endblock %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" with object_url=edit object_name=item|stringformat:"s" last=title %}{% endblock %}
+{% block content_title %}<h1>نسخه‌های قبلی</h1>{% endblock %}
+{% block content %}
+<p class="ui-lead">«{{ item }}». با هر ذخیره یک نسخه می‌ماند، تا {{ limit|fa }} نسخه.</p>
+{% if preview %}{% include "panel/content_preview_box.html" %}{% endif %}
+{% if rows %}<div class="ui-scroll"><table class="ui-table"><thead><tr><th scope="col">زمان</th><th scope="col">نویسنده</th><th scope="col">چه چیزی عوض شد</th><th scope="col"><span class="visually-hidden">کارها</span></th></tr></thead><tbody>
+{% for row in rows %}<tr><th scope="row">{{ row.created_at|jalali }}، ساعت {{ row.created_at|time:"H:i:s"|fa }}</th><td data-label="نویسنده">{{ row.who }}</td><td data-label="تغییر">{{ row.what|default:"بدون تغییر" }}</td>
+<td class="ui-end"><div class="ui-acts">{% if row.now %}<span class="ui-badge is-ok">نسخهٔ فعلی</span>{% endif %}<a class="ui-btn" href="{% url 'admin:cms_revision_change' row.pk %}" aria-label="دیدن نسخهٔ {{ row.created_at|jalali }}، ساعت {{ row.created_at|time:"H:i:s"|fa }}">دیدن</a></div></td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<div class="ui-empty"><h2>هنوز نسخه‌ای نیست</h2><p>از اولین ذخیره در پنل، نسخهٔ قبل و بعد از تغییر این‌جا می‌ماند.</p><a class="ui-btn" href="{{ edit }}">ویرایش</a></div>{% endif %}
+{% endblock %}

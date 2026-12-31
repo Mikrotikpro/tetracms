@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}<p><a href="{% url 'admin:recovery_home' %}">بازگشت به بازیابی</a></p>
+<section class="ui-card"><dl class="ui-facts"><dt>ساخته‌شده</dt><dd>{{ copy.by }}</dd><dt>حجم</dt><dd>{{ copy.size_text }}</dd><dt>داخلش هست</dt><dd>{% if copy.scope == "content" %}نوشته‌ها و تنظیمات، بدون کاربر و سفارش{% else %}همه چیز{% endif %}{% if copy.videos %}، با ویدیوها{% endif %}</dd></dl></section>
+<section class="ui-card"><h2>بازیابی سایت از این بکاپ</h2><p>اول فایل بررسی می‌شود و می‌بینید چه چیزی عوض می‌شود. با این دکمه چیزی تغییر نمی‌کند.</p>
+<form method="post" action="{% url 'admin:recovery_check' %}" class="ui-acts">{% csrf_token %}<input type="hidden" name="target" value="{{ copy.id }}"><button class="ui-btn is-main">بررسی و دیدن تغییرها</button></form></section>
+<section class="ui-card"><h2>دانلود</h2>{% if needs_code %}{% if copy.ready %}<p><a class="ui-btn" href="{% url 'admin:recovery_download' copy.id %}">دانلود نسخهٔ آماده‌شده</a></p><p class="ui-help">تا یک روز بعد از آماده شدن می‌ماند و با رمزی باز می‌شود که همان موقع گذاشتید.</p>{% endif %}
+<p>برای فایلی که از سرور بیرون می‌برید رمز تازه بگذارید. <b>بدون این رمز هیچ‌کس نمی‌تواند فایل را باز کند، ما هم نمی‌توانیم.</b></p>
+<form method="post" action="{% url 'admin:recovery_prepare' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ copy.id }}">
+<div class="ui-field is-short"><label for="file_password">رمز فایل (دست‌کم {{ password_length|fa }} نویسه)</label><input id="file_password" type="password" name="file_password" dir="ltr" autocomplete="new-password" minlength="{{ password_length }}" required></div>
+<div class="ui-field is-short"><label for="file_password_again">همان رمز، یک بار دیگر</label><input id="file_password_again" type="password" name="file_password_again" dir="ltr" autocomplete="new-password" minlength="{{ password_length }}" required></div>
+{% include "panel/recovery_proof.html" with form="get" %}
+<div class="ui-acts"><button class="ui-btn">آماده کردن دانلود</button></div></form>
+{% else %}<div class="ui-note is-wait"><p><b>برای دانلود، اول ورود دومرحله‌ای را روشن کنید.</b></p><div class="ui-acts"><a class="ui-btn" href="{% url 'admin:security_two_step' %}">روشن کردن ورود دومرحله‌ای</a></div></div>{% endif %}</section>
+<details class="ui-confirm"><summary>پاک کردن این بکاپ</summary><div><p>فایل از سرور پاک می‌شود و <b>دیگر برنمی‌گردد</b>.</p>
+<form method="post" action="{% url 'admin:recovery_delete' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ copy.id }}">
+{% include "panel/recovery_proof.html" with form="delete" %}
+<div class="ui-acts"><button class="ui-btn is-remove">پاک کردن</button></div></form></div></details>
+{% endblock %}

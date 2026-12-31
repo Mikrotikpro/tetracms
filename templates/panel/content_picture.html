@@ -1,0 +1,7 @@
+{% extends "admin/change_form.html" %}{% load fa %}
+{% block object-tools %}{% endblock %}
+{% block form_top %}{% if original %}<section class="ui-card"><h2>عکس</h2><img class="content-picture" src="{{ original.image.url }}" alt="{{ original.title }}"{% if original.width %} width="{{ original.width }}" height="{{ original.height }}"{% endif %}>
+<div class="ui-field"><label for="picture-address">آدرس عکس</label><input id="picture-address" type="text" dir="ltr" readonly value="{{ original.image.url }}"></div>
+<div class="ui-acts"><button class="ui-btn" type="button" data-copy="picture-address" hidden>کپی آدرس عکس</button><span role="status"></span></div>
+<h3>کجا استفاده شده</h3>{% if places %}<ul class="ui-links">{% for place in places %}<li>{% if place.url %}<a href="{{ place.url }}">{{ place.words }}</a>{% else %}{{ place.words }}{% endif %}</li>{% endfor %}</ul><p class="ui-help">تا وقتی در سایت یا سطل بازیافت استفاده شده، حذف نمی‌شود.</p>
+{% else %}<p>هیچ‌جا. اگر لازمش ندارید، می‌توانید حذفش کنید.</p>{% endif %}</section>{% endif %}{% endblock %}

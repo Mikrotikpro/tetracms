@@ -1,0 +1,51 @@
+# Words of Django's own panel that have no Persian text, or another word for the same thing.
+# After a change here run: python locale/build.py
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: fa\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "ذخیره نشد. دلیلش کنار همان خانه نوشته شده است."
+msgstr[1] "ذخیره نشد. دلیل هر کدام کنار خودش نوشته شده است."
+
+msgid "Change password"
+msgstr "تغییر رمز"
+
+msgid "Password change"
+msgstr "تغییر رمز"
+
+msgid "Change my password"
+msgstr "تغییر رمز من"
+
+msgid "Please enter your old password, for security’s sake, and then enter your new password twice so we can verify you typed it in correctly."
+msgstr "اول رمز فعلی را بنویسید، بعد رمز تازه را دو بار."
+
+msgid "Your password was changed."
+msgstr "رمز شما عوض شد."
+
+msgid "Old password"
+msgstr "رمز فعلی"
+
+msgid "New password"
+msgstr "رمز تازه"
+
+msgid "New password confirmation"
+msgstr "تکرار رمز تازه"
+
+msgid "Password confirmation"
+msgstr "تکرار رمز"
+
+msgid "Password (again)"
+msgstr "تکرار رمز"
+
+msgid "Password"
+msgstr "رمز"
+
+msgid "password"
+msgstr "رمز"
+
+msgid "Enter the same password as before, for verification."
+msgstr "همان رمز را یک بار دیگر بنویسید."
+
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "رمز تازه برای <strong>%(username)s</strong>"

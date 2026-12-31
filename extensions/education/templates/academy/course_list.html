@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{% firstof site.courses_seo_title brand %}{% endblock %}
+{% block description %}{{ site.courses_seo_description }}{% endblock %}
+{% block og_title %}{% firstof site.courses_seo_title brand %}{% endblock %}{% block og_description %}{{ site.courses_seo_description }}{% endblock %}
+{% block head %}{{ ld }}{% endblock %}
+{% block content %}<div class="intro"><div class="w"><h1>{{ t.courses_heading }}</h1><p>{{ t.courses_intro }}</p></div></div>
+<div class="w block grid">{% for course in courses %}<article class="card"><h2{% if course.is_featured %} class="altf"{% endif %}>{{ course.title }}</h2><p>{{ course.summary }}</p><div class="buy">{% include "academy/_price.html" %}<a class="btn" href="{{ course.get_absolute_url }}">{{ t.courses_button }}</a></div></article>{% empty %}<p>{{ t.courses_empty }}</p>{% endfor %}</div>{% endblock %}

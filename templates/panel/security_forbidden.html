@@ -1,0 +1,5 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" with last="" %}{% endblock %}
+{% block content_title %}<h1>اجازهٔ این کار را ندارید</h1>{% endblock %}
+{% block content %}<div class="ui-note is-wait" role="alert"><p>نقش شما اجازهٔ دیدن این بخش یا انجام این کار را ندارد. اگر لازم است، از مدیر کل بخواهید.</p></div>
+<div class="ui-acts"><a class="ui-btn is-main" href="{% url 'admin:index' %}">خانهٔ پنل</a></div>{% endblock %}

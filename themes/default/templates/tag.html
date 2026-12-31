@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block content %}<div class="wrap"><h1>{{ tag }}</h1><ul class="cards">{% for item in items %}<li><a href="{{ item.url }}"><b>{{ item.title }}</b><small>{{ item.category.name }}</small><span>{{ item.summary }}</span></a></li>{% endfor %}</ul>
+<p class="steps">{% if page.previous %}<a href="{{ page.previous }}">{{ t.blog_previous }}</a>{% endif %} {% if page.next %}<a href="{{ page.next }}">{{ t.blog_next }}</a>{% endif %}</p></div>{% endblock %}

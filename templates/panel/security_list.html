@@ -1,0 +1,2 @@
+{% extends "admin/change_list.html" %}
+{% block content %}{% if export and not is_popup %}<form class="ui-acts" method="post" action="{{ export }}">{% csrf_token %}<button class="ui-btn">خروجی اکسل همین فهرست</button></form>{% endif %}{% if hint %}<p class="ui-lead">{{ hint }}</p>{% endif %}{{ block.super }}{% endblock %}

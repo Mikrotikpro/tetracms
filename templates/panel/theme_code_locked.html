@@ -1,0 +1,4 @@
+{% extends "admin/base_site.html" %}
+{% block content %}{% if two_step %}<div class="ui-note is-wait"><p><b>ویرایشگر کد فقط با ورود دومرحله‌ای باز می‌شود.</b> اول آن را روشن کنید.</p></div>
+<p><a class="ui-btn is-main" href="{% url 'admin:security_two_step' %}">ورود دومرحله‌ای</a></p>{% else %}<section class="ui-card"><h2>رمزتان را دوباره بنویسید</h2><p>کدی که این‌جا نوشته می‌شود همهٔ صفحه‌های سایت را می‌سازد. رمز تا یک ساعت پرسیده نمی‌شود.</p>
+<form method="post">{% csrf_token %}<div class="ui-field"><label for="password">رمز ورود شما</label><input id="password" type="password" name="password" dir="ltr" autocomplete="current-password" required></div><button class="ui-btn is-main">باز کردن ویرایشگر</button></form></section>{% endif %}{% endblock %}

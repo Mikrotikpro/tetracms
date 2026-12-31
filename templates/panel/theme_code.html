@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/look.css' %}">{% endblock %}
+{% block content %}<p class="ui-lead"><a href="{% url 'admin:look_code' %}">همهٔ قالب‌ها</a>. ذخیره، پیش‌نویس می‌سازد و سایت را عوض نمی‌کند؛ کد خطادار ذخیره نمی‌شود.</p>
+<nav class="ui-tabs" aria-label="فایل‌ها">{% for item in files %}<a class="ui-ltr" href="?file={{ item.path|urlencode }}"{% if item.path == path %} aria-current="page"{% endif %}>{{ item.path }}{% if item.changed %} ●{% elif item.empty %} +{% endif %}</a>{% endfor %}</nav>
+<form method="post">{% csrf_token %}<section class="ui-card"><h2><label for="text"><bdi dir="ltr">{{ path }}</bdi></label></h2>
+<textarea class="look-code ui-ltr" id="text" name="text" dir="ltr" rows="24" spellcheck="false" autocomplete="off">
+{{ text }}</textarea></section>
+<div class="ui-save"><button class="ui-btn is-main" name="do" value="save">بررسی و ذخیرهٔ پیش‌نویس</button>{% if file_changed %}<button class="ui-btn" name="do" value="reset">برگرداندن این فایل به قالب اصلی</button>{% endif %}</div></form>
+{% if draft %}<section class="ui-card"><h2>انتشار</h2><p>پیش‌نویس ذخیره‌شده همهٔ بررسی‌ها را گذرانده است. پیش‌نمایش را ببینید و بعد منتشر کنید.</p>
+<form method="post" class="ui-acts">{% csrf_token %}<input type="hidden" name="seen" value="{{ seen }}"><button class="ui-btn is-main" name="do" value="publish">انتشار این پیش‌نویس</button><button class="ui-btn" name="do" value="discard">کنار گذاشتن پیش‌نویس</button></form></section>{% endif %}
+{% include "panel/_preview.html" with file=path %}
+{% if has_before or versions %}<section class="ui-card"><h2>برگشت و تاریخچه</h2>{% if has_before %}<form method="post" action="{% url 'admin:look_themes_use' %}">{% csrf_token %}<button class="ui-btn is-main" name="back" value="1">برگشت به قالب قبلی سایت</button></form>{% endif %}
+<ul class="ui-sort">{% for item in versions %}<li><span class="ui-what"><bdi dir="ltr">{{ item.version }}</bdi> <span class="ui-quiet">{{ item.when|date:"Y-m-d H:i" }}</span>{% if item.active %} <span class="ui-badge is-ok">فعال</span>{% endif %}</span>{% if not item.active %}<span class="ui-acts"><form method="post" action="{% url 'admin:look_themes_use' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ item.key }}"><button class="ui-btn">فعال کردن نسخهٔ {{ item.version }}</button></form></span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}{% endblock %}

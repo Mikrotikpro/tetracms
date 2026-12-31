@@ -1,0 +1,17 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{ page_head }}
+<link rel="stylesheet" href="{% static 'css/default.css' %}">
+</head>
+<body>
+<a class="skip" href="#main">{{ t.skip }}</a>
+<header class="bar"><div class="wrap"><a class="name" href="{% url 'home' %}">{% if logo %}<img src="{{ logo }}" alt="{{ brand }}">{% else %}{{ brand }}{% endif %}</a>
+<nav aria-label="{{ t.nav_main }}">{% for item in menu.desktop %}<a href="{{ item.href }}"{% if item.external %} rel="noopener"{% endif %}>{{ item.label }}</a>{% endfor %}<a href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{{ t.header_account }}{% else %}{{ t.header_login }}{% endif %}</a>{% if cta %}<a class="btn" href="{{ cta }}">{{ t.header_cta }}</a>{% endif %}</nav></div></header>
+<main id="main">{% if messages %}<ul class="msgs wrap" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message.text }}</li>{% endfor %}</ul>{% endif %}
+{% block content %}{% endblock %}</main>
+<footer class="foot"><div class="wrap"><nav aria-label="{{ t.nav_footer }}">{% for item in menu.footer %}<a href="{{ item.href }}"{% if item.external %} rel="noopener"{% endif %}>{{ item.label }}</a>{% endfor %}</nav><p>{{ brand }}</p></div></footer>
+{{ page_scripts }}
+</body></html>

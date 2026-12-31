@@ -1,0 +1,4 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}{% for note in notes %}<div class="ui-note"><p>{{ note.text }} <a href="{{ note.url }}">{{ note.words }}</a></p></div>{% endfor %}
+{% if perms.cms.view_text %}<p class="ui-quiet">نوشتهٔ دکمه‌ها و جمله‌های دیگر سایت در <a href="{% url 'admin:look_texts' %}">متن‌های سایت</a> است.</p>{% endif %}{% endblock %}
+{% block content_title %}<h1>{{ panel_item.title }}</h1>{% endblock %}

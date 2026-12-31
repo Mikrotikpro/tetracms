@@ -1,0 +1,11 @@
+{% extends "admin/delete_confirmation.html" %}{% load fa %}
+{% block content_title %}<h1>انتقال به سطل بازیافت</h1>{% endblock %}
+{% block delete_confirm %}
+<p class="ui-lead">«{{ object }}» از سایت، فهرست‌ها و منوها برداشته می‌شود و در سطل بازیافت می‌ماند. هر وقت بخواهید برمی‌گردد.</p>
+{% if linking or menu_links %}<div class="ui-note is-wait"><p><b>{% if linking %}{{ linking|length|fa }} نوشتهٔ دیگر سایت به این صفحه لینک داده.{% endif %}{% if menu_links %} {{ menu_links|fa }} لینک در منوی سایت هم برداشته می‌شود.{% endif %}</b>{% if linking %} لینک‌هایشان به صفحهٔ پیدانشده می‌رسد، مگر این‌که پایین یک جایگزین انتخاب کنید:{% endif %}</p>
+{% if linking %}<ul>{% for other in linking %}<li>{{ other }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="post" value="yes">
+{% if public %}<div class="ui-field"><label for="target">بازدیدکنندهٔ این آدرس به کجا برود؟</label><select id="target" name="target" aria-describedby="target-help"><option value="">هیچ‌جا؛ «این صفحه پیدا نشد» ببیند</option>{% for address, title in targets %}<option value="{{ address }}">{{ title }}</option>{% endfor %}</select>
+<p class="ui-help" id="target-help">فقط صفحه‌ای را انتخاب کنید که واقعاً جای این را می‌گیرد. اگر چنین صفحه‌ای نیست، همان «هیچ‌جا» برای گوگل بهتر است.</p></div>{% endif %}
+<div class="ui-acts"><button class="ui-btn is-danger">انتقال به سطل بازیافت</button><a class="ui-btn" href="{% url 'admin:academy_'|add:opts.model_name|add:'_change' object.pk %}">نگه داشتن</a></div></form>
+{% endblock %}

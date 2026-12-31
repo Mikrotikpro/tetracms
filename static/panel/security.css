@@ -1,0 +1,3 @@
+/* A box that opens like the red one, for something that takes no protection away. */
+.ui-confirm.is-calm{border-color:var(--ui-line)}
+.ui-confirm.is-calm>summary{color:var(--ui-fg)}

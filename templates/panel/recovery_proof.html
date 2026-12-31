@@ -1,0 +1,2 @@
+<div class="ui-field is-short"><label for="{{ form }}_password">رمز حساب خودتان</label><input id="{{ form }}_password" type="password" name="password" dir="ltr" autocomplete="current-password" required></div>
+{% if needs_code %}<div class="ui-field is-short"><label for="{{ form }}_code">کد ورود دومرحله‌ای</label><input id="{{ form }}_code" type="text" name="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" required><p class="ui-help">کدی که همین حالا با آن وارد شده‌اید دوباره پذیرفته نمی‌شود؛ منتظر کد بعدی بمانید.</p></div>{% endif %}

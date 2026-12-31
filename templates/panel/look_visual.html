@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/look.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/look.js' %}" defer></script>{% endblock %}
+{% block content %}<p class="ui-lead">رنگ، فونت، لوگو، بخش‌های صفحهٔ اول و نوشته‌های سربرگ. اول پیش‌نویس را ببینید، بعد منتشر کنید. چیدمان منوها در <a href="{% url 'admin:look_menus' %}">منوها</a> است.</p>
+{% if other_theme %}<div class="ui-note is-wait"><p>سایت الان با قالب نصب‌شده <bdi dir="ltr">{{ other_theme }}</bdi> دیده می‌شود. این تنظیم‌ها روی ظاهر اصلی اثر دارند.</p></div>{% endif %}
+{% if has_draft %}<div class="ui-note is-wait"><p><b>پیش‌نویس منتشرنشده دارید.</b></p></div>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<section class="ui-card"><h2>رنگ‌ها و فونت</h2>{% for error in colours.non_field_errors %}<p class="ui-error">{{ error }}</p>{% endfor %}<div class="ui-row">{% for field in colours %}{% if field.name != "heading_font" %}
+<div class="ui-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label><div class="ui-color"><input type="color" value="{{ field.value }}" data-for="{{ field.id_for_label }}" aria-label="انتخاب رنگ {{ field.label }}" hidden>{{ field }}</div>{% for error in field.errors %}<p class="ui-error">{{ error }}</p>{% endfor %}</div>{% endif %}{% endfor %}</div>
+<div id="sample" hidden><div class="ui-sample" id="page_sample">نوشته‌های سایت با این رنگ‌ها این‌طور دیده می‌شوند.</div><div class="ui-sample" id="dark_sample"><b>سربرگ</b><br>بخش‌های تیره. <span class="look-button">دکمه</span></div><p class="ui-quiet" id="verdict" role="status"></p></div>
+<fieldset class="ui-group"><legend>{{ colours.heading_font.label }}</legend>{% for radio in colours.heading_font %}<label class="ui-check">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</fieldset></section>
+<section class="ui-card"><h2>لوگو</h2>{% if picture %}<img class="look-picture is-dark" src="{{ picture.url }}" alt="لوگوی انتخاب‌شده">{% endif %}
+<div class="ui-field"><label for="{{ logo.id_for_label }}">{{ logo.label }}</label><input id="{{ logo.id_for_label }}" name="logo" type="file" accept="image/png,image/jpeg,image/webp">{% for error in logo.errors %}<p class="ui-error">{{ error }}</p>{% endfor %}</div>
+{% if picture %}<label class="ui-check"><input type="checkbox" name="logo-clear"><span>برداشتن لوگو</span></label>{% endif %}</section>
+{% if words %}<section class="ui-card"><h2>سربرگ</h2>{% for field in words %}<div class="ui-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="ui-error">{{ error }}</p>{% endfor %}</div>{% endfor %}</section>{% endif %}
+{% if sections %}<section class="ui-card"><h2>بخش‌های صفحهٔ اول</h2>{% for field in sections %}<label class="ui-check is-switch">{{ field }}<span>{{ field.label }}<small>{{ field.help_text }}</small></span></label>{% endfor %}</section>{% endif %}
+{% if may_change %}<div class="ui-save"><button class="ui-btn is-main" name="do" value="draft">ذخیرهٔ پیش‌نویس و دیدن</button><button class="ui-btn" name="do" value="publish">انتشار روی سایت</button></div>{% endif %}</form>
+{% include "panel/_preview.html" %}
+{% if may_change %}{% if has_draft or has_before %}<section class="ui-card"><h2>برگشت</h2><form method="post" class="ui-acts">{% csrf_token %}{% if has_before %}<button class="ui-btn" name="do" value="back">برگشت به قبل از آخرین انتشار</button>{% endif %}{% if has_draft %}<button class="ui-btn" name="do" value="discard">کنار گذاشتن پیش‌نویس</button>{% endif %}</form></section>{% endif %}{% endif %}{% endblock %}

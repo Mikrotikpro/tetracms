@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/backup.js' %}" defer></script>{% endblock %}
+{% block content_title %}<h1>بکاپ</h1>{% endblock %}
+{% block content %}
+<p class="ui-lead">هر شب خودکار ساخته می‌شود. هفته‌ای یک بار یکی را دانلود کنید و بیرون از سرور نگه دارید.</p>
+{% if state.state == "failed" %}<div class="ui-note is-bad" role="alert"><p><b>آخرین بکاپ ساخته نشد ({{ state_when }}).</b> {{ reason }} {% if state.reason == "space" %}<a href="{% url 'admin:uploads_list' %}?unused=1">پاک کردن ویدیوهای بی‌استفاده</a>{% else %}یک بکاپ تازه بسازید؛ اگر باز هم نشد، به پشتیبان سرور خبر بدهید.{% endif %}</p></div>
+{% elif remind %}<div class="ui-note is-wait"><p><b>{% if days is None %}هنوز هیچ بکاپی دانلود نشده است.{% else %}آخرین دانلود {{ days|fa }} روز پیش بود.{% endif %}</b> اگر سرور خراب شود، فقط نسخه‌ای می‌ماند که دست خودتان است.</p></div>{% endif %}
+{% if newest %}<section class="ui-card"><div class="ui-head"><h2>آخرین بکاپ</h2><span class="ui-badge is-ok">سالم</span></div>
+<dl class="ui-facts"><dt>زمان</dt><dd>{{ newest.when }}</dd><dt>حجم</dt><dd>{{ newest.size_text }}</dd><dt>داخلش هست</dt><dd>نوشته‌ها، عکس‌ها، دوره‌ها، کاربران، سفارش‌ها و رسیدها</dd><dt>داخلش نیست</dt><dd>فایل‌های ویدیو و کلیدهای سرور</dd></dl></section>
+<section class="ui-card" id="get"><h2>دانلود</h2>{% if may_download %}{% if error %}<div class="ui-note is-bad" id="failed" role="alert"><p><b>دانلود نشد.</b> <span id="password_error">{{ error }}</span></p></div>{% endif %}
+<form method="post" id="download" action="{% url 'admin:uploads_backup_download' %}">{% csrf_token %}
+<div class="ui-field"><label for="name">کدام بکاپ</label><select id="name" name="name">{% for copy in copies %}<option value="{{ copy.name }}"{% if copy.name == chosen %} selected{% endif %}>{{ copy.when }}، {{ copy.size_text }}</option>{% endfor %}</select></div>
+<div class="ui-field is-short"><label for="password">رمز حساب شما</label><input id="password" type="password" name="password" dir="ltr" autocomplete="current-password" required aria-describedby="password_help{% if error %} password_error{% endif %}"{% if error %} aria-invalid="true" autofocus{% endif %}><p class="ui-help" id="password_help">چون فایل نام و شمارهٔ خریدارها را دارد، رمز دوباره پرسیده می‌شود.</p></div>
+<div class="ui-acts"><button class="ui-btn is-main">دانلود بکاپ</button></div></form>
+<p class="ui-quiet" id="sent" role="status" hidden>اگر رمز درست باشد، دانلود همین حالا شروع می‌شود. این صفحه همین‌طور می‌ماند.</p>
+{% else %}<div class="ui-note is-wait"><p><b>برای دانلود، اول ورود دومرحله‌ای را روشن کنید.</b> این فایل نام، موبایل و رسید همهٔ خریدارها را دارد؛ نباید یک رمز لو رفته برای بردنش کافی باشد. ساختن بکاپ تازه روی سرور به این کار نیاز ندارد.</p>
+<div class="ui-acts"><a class="ui-btn" href="{% url 'admin:security_two_step' %}">روشن کردن ورود دومرحله‌ای</a></div></div>{% endif %}</section>
+{% else %}<div class="ui-empty"><h2>هنوز بکاپی برای دانلود نیست</h2><p>اولین بکاپ امشب ساعت ۰۳:۳۰ ساخته می‌شود، یا همین حالا یکی بسازید.</p></div>{% endif %}
+<section class="ui-card">{% if waiting or state.state == "running" %}<div class="ui-head"><h2>بکاپ تازه</h2><span class="ui-badge is-info">{% if state.state == "running" %}در حال ساختن{% else %}منتظر شروع{% endif %}</span></div><progress class="ui-progress" aria-label="در حال ساختن بکاپ"></progress><p class="ui-quiet">معمولاً چند دقیقه طول می‌کشد. می‌توانید این صفحه را ببندید؛ بکاپ ادامه پیدا می‌کند.</p><div class="ui-acts"><a class="ui-btn" href="{% url 'admin:uploads_backup' %}">تازه کردن صفحه</a></div>
+{% else %}<h2>بکاپ تازه</h2><p>پیش از یک تغییر بزرگ بسازید. سایت در این مدت باز می‌ماند.</p><form class="ui-acts" method="post" action="{% url 'admin:uploads_backup_new' %}">{% csrf_token %}<button class="ui-btn">ساختن بکاپ تازه</button></form>{% endif %}</section>
+{% if copies %}<h2>بکاپ‌های روی سرور</h2>
+<div class="ui-scroll"><table class="ui-table"><thead><tr><th scope="col">زمان</th><th scope="col">نوع</th><th scope="col">حجم</th><th scope="col">آخرین دانلود</th></tr></thead><tbody>
+{% for copy in copies %}<tr><th scope="row">{{ copy.when }}</th><td data-label="نوع">{{ copy.kind }}</td><td data-label="حجم" class="ui-num">{{ copy.size_text }}</td><td data-label="آخرین دانلود">{{ copy.downloaded|default:"نشده" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

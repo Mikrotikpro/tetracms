@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" with last="اجباری کردن ورود دومرحله‌ای" %}{% endblock %}
+{% block content %}<section class="ui-card"><p>کسی که یکی از نقش‌های انتخاب‌شده را دارد و هنوز ورود دومرحله‌ای را روشن نکرده، تا روشنش نکند هیچ بخش دیگری از پنل را نمی‌بیند. پیشنهاد ما: «مدیر کل» و «حسابدار».</p>
+<form method="post">{% csrf_token %}<fieldset class="ui-field"><legend>برای این نقش‌ها اجباری باشد</legend>{% for key, name, checked in roles %}
+<label><input type="checkbox" name="roles" value="{{ key }}"{% if checked %} checked{% endif %}> {{ name }}</label><br>{% endfor %}</fieldset>
+<div class="ui-field is-short"><label for="id_password">رمز حساب خودتان</label>
+<input id="id_password" name="password" type="password" dir="ltr" autocomplete="current-password" required{% if problem %} autofocus aria-invalid="true" aria-describedby="password_error"{% endif %}>{% if problem %}<p class="ui-error" id="password_error" role="alert">{{ problem }}</p>{% endif %}</div>
+<div class="ui-acts"><button class="ui-btn is-main">ذخیره</button></div></form></section>{% endblock %}

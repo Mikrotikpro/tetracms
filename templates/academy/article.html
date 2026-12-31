@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load fa look %}
+{% block title %}{{ item.meta_title }} | {{ brand }}{% endblock %}{% block description %}{{ item.meta_description }}{% endblock %}
+{% block robots %}{% if item.noindex or not item.is_live %}<meta name="robots" content="noindex">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}{% block og_title %}{{ item.meta_title }}{% endblock %}{% block og_description %}{{ item.meta_description }}{% endblock %}{% block og_image %}{% if item.image %}{{ site_url }}{{ item.image.url }}{% else %}{{ share_image }}{% endif %}{% endblock %}
+{% block og %}<meta property="article:modified_time" content="{{ item.updated_at|date:'c' }}">{% endblock %}
+{% load static %}{% block head %}{{ ld }}{% if item.blocks %}<link rel="stylesheet" href="{% static 'css/blocks.css' %}">{% endif %}{% endblock %}
+{% block content %}<article class="w block read">{% if not item.is_published %}<p class="alert">{{ t.article_draft }}</p>{% endif %}
+<nav class="crumb" aria-label="{{ t.article_crumb }}"><a href="{% url 'blog' %}">{{ t.blog_crumb }}</a> / <a href="{% url 'blog_category' item.category.slug %}">{{ item.category.name }}</a></nav>
+<h1>{{ item.title }}</h1><p class="by">{{ t.article_by }} {% if person_link %}<a href="{{ person_link }}">{{ teacher }}</a>{% else %}{{ teacher }}{% endif %}، {{ t.article_updated }} <time datetime="{{ item.updated_at|date:'Y-m-d' }}">{{ item.updated_at|jalali }}</time></p>{% if item.summary %}<p class="lead">{{ item.summary }}</p>{% endif %}
+{% if item.aparat_id %}<div class="embed"><iframe src="https://www.aparat.com/video/video/embed/videohash/{{ item.aparat_id }}/vt/frame" title="{{ t.article_video|put:item.title }}" loading="lazy" allowfullscreen></iframe></div>{% elif item.image %}<img class="cover" fetchpriority="high" src="{{ item.image.url }}" alt="{{ item.image_alt }}" width="{{ item.image_width }}" height="{{ item.image_height }}">{% endif %}
+<div class="body">{{ item.body|safe }}</div>{% if tags %}<p class="tags">{% for tag in tags %}<a class="lnk" href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% for part in parts %}{% include part %}{% endfor %}
+{% if site.support_url %}<p>{{ t.article_question }} <a class="lnk" href="{{ site.support_url }}" rel="noopener">{{ t.article_ask }}</a></p>{% endif %}
+{% if related %}<h2>{{ t.article_related }}</h2><ul class="ticks">{% for other in related %}<li><a class="lnk" href="{{ other.get_absolute_url }}">{{ other.title }}</a></li>{% endfor %}</ul>{% endif %}</article>{% endblock %}

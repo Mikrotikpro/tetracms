@@ -1,0 +1,19 @@
+/* Upload box of the lesson form, list of video files. Parts: static/panel/ui.css. */
+.upload{flex:1 1 100%;max-width:640px}
+.upload:has(.ui-file){max-width:760px}
+.upload .ui-drop,.upload .ui-file{position:relative;margin:0 0 10px}
+#container .upload-file[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.upload-file:focus-visible+.ui-btn{outline:3px solid var(--ui-focus);outline-offset:2px}
+.upload-path>summary{display:inline-block;padding:10px 0;color:var(--ui-quiet);cursor:pointer}
+.upload-path input{display:block;margin:0 0 6px}
+.upload-trail{margin:0 0 14px}
+.upload-gap{margin:0 0 20px}
+.upload-search{margin:0 0 20px}
+.upload-search input[type=search]{flex:1 1 220px;max-width:420px}
+.upload-search .ui-check{margin:0}
+.upload-confirm{margin:0;text-align:start;min-width:180px}
+.upload-why{align-self:center}
+/* Django makes every p in a form 13px. */
+#container .upload p{font-size:1rem}
+#container .upload .ui-help,#container .upload-list small,#container .upload-list small .ui-ltr{font-size:.9rem}
+#container .upload label.ui-btn{display:inline-flex;width:auto;min-width:0;padding:6px 18px}

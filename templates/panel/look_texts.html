@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block content %}<p class="ui-lead">جمله‌هایی که در سایت ثابت‌اند، این‌جا عوض می‌شوند. اگر خانه‌ای را خالی کنید، متن اصلی برمی‌گردد.</p>
+{% url 'admin:look_texts' as here %}
+<form class="ui-field" role="search" action="{{ here }}"><label for="q">جست‌وجو در متن‌ها</label><div class="ui-acts look-search"><input id="q" name="q" type="text" value="{{ query }}" placeholder="مثلاً: ثبت‌نام"><button class="ui-btn">جست‌وجو</button>{% if query %}<a class="ui-btn is-quiet" href="{{ here }}">پاک کردن جست‌وجو</a>{% endif %}</div></form>
+<nav class="ui-tabs" aria-label="متن‌های کدام بخش">{% for id, name in groups %}<a href="{{ here }}?group={{ id }}"{% if id == group and not query %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+{% include "panel/_look_errors.html" %}
+{% if rows %}<form method="post">{% csrf_token %}{# First button of the form: Enter in a field saves, instead of pressing "back to default". #}{% if may_change %}<button class="visually-hidden" tabindex="-1" aria-hidden="true">ذخیره</button>{% endif %}
+{% regroup rows by group as parts %}{% for part in parts %}<section class="ui-card"><h2>{{ part.grouper }}</h2>
+{% for row in part.list %}{% with field=row.field %}<div class="ui-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+{% if row.slot %}<p class="ui-help">سایت به جای {{ row.slot.0 }} مقدار درست را می‌گذارد. آن را پاک نکنید.</p>{% endif %}{% if row.optional %}<p class="ui-help">اگر خالی باشد، به گوگل گفته نمی‌شود. با عوض شدن نام سایت هم کنار می‌رود.</p>{% endif %}
+{% if row.changed %}<div class="ui-help">متن اصلی: «{{ row.default }}»{% if may_change %} <button class="ui-btn is-quiet" name="reset" value="{{ row.key }}">برگرداندن متن اصلی<span class="visually-hidden">، {{ field.label }}</span></button>{% endif %}</div>{% endif %}
+{% if field.errors %}<div id="{{ field.auto_id }}_error">{% for error in field.errors %}<p class="ui-error">{{ error }}</p>{% endfor %}</div>{% endif %}</div>{% endwith %}{% endfor %}</section>{% endfor %}
+{% if leftovers %}<section class="ui-card" id="leftovers"><h2>نام قبلی هنوز این‌جاها هست</h2><p class="ui-quiet">این‌ها را خودتان نوشته‌اید، پس سایت دست به آن‌ها نمی‌زند.</p><ul class="ui-links">{% for what, words, url in leftovers %}<li><a href="{{ url }}">{{ what }}: {{ words }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% if may_change %}<div class="ui-save"><button class="ui-btn is-main">ذخیره</button><a class="ui-btn" href="{% url 'home' %}">دیدن سایت</a></div>{% endif %}</form>
+{% else %}<div class="ui-empty"><h2>متنی با «{{ query }}» پیدا نشد</h2><p>کلمهٔ کوتاه‌تری را امتحان کنید. تیترهای صفحهٔ اول در «تنظیمات» و متن دوره‌ها در خود دوره‌هاست.</p><a class="ui-btn" href="{{ here }}">پاک کردن جست‌وجو</a></div>{% endif %}{% endblock %}
+{% block extrastyle %}{{ block.super }}{% load static %}<link rel="stylesheet" href="{% static 'panel/look.css' %}">{% endblock %}

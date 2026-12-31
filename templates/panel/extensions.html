@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">خانهٔ پنل</a> &rsaquo; تنظیمات &rsaquo; افزونه‌ها</div>{% endblock %}
+{% block content_title %}<h1>افزونه‌ها</h1>{% endblock %}
+{% block content %}
+<div class="ui-note is-wait"><p><b>افزونه می‌تواند هر کاری که خود سایت می‌تواند انجام دهد.</b> نصب فقط از ترمینال سرور است؛ از پنل فقط روشن و خاموش می‌شود. خاموش کردن داده‌ها را پاک نمی‌کند. خاموش کردن صفحه‌ها و قلاب‌های افزونه را می‌بندد ولی کد آن هنوز بار می‌شود؛ برای توقف کامل کد، «حالت امن» را روی سرور روشن کنید (<span class="ui-ltr">manage.py extension safe on</span>).</p></div>
+{% if safe %}<div class="ui-note is-bad" role="alert"><p>حالت امن روشن است و هیچ افزونه‌ای اجرا نمی‌شود.</p></div>{% endif %}
+{% if dev %}<div class="ui-note is-bad" role="alert"><p>افزونهٔ بدون امضا هم اجرا می‌شود (<span class="ui-ltr">CMS_DEV_MODE=1</span> روی سرور). روی سایت واقعی خاموشش کنید.</p></div>{% endif %}
+{% for name, why in broken.items %}<div class="ui-note is-bad" role="alert"><p><b class="ui-ltr">{{ name }}</b> بار نشد: <span class="ui-ltr">{{ why }}</span></p></div>{% endfor %}
+{% for item in extensions %}<section class="ui-card"><h2><span class="ui-ltr">{{ item.id }} {{ item.version }}</span> <span class="ui-badge{% if item.on %} is-ok{% endif %}">{% if item.on %}روشن{% else %}خاموش{% endif %}</span></h2>
+{% if item.error %}<p class="ui-error">{{ item.error }}</p>{% endif %}
+{% if item.allowed %}<form method="post" action="{% url 'admin:extensions_switch' %}" class="ui-acts">{% csrf_token %}<input type="hidden" name="id" value="{{ item.id }}">
+{% if item.on %}<button class="ui-btn">خاموش کردن</button>{% else %}<input type="hidden" name="on" value="1"><label>رمز شما <input type="password" name="password" autocomplete="current-password" required></label><button class="ui-btn">روشن کردن</button>{% endif %}</form>{% endif %}</section>
+{% empty %}<div class="ui-empty"><h2>افزونه‌ای نصب نیست</h2></div>{% endfor %}
+{% endblock %}

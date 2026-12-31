@@ -1,0 +1,2 @@
+{% extends "registration/_form.html" %}{% block title %}{{ t.register_title }} | {{ brand }}{% endblock %}{% block heading %}{{ t.register_heading }}{% endblock %}{% block button %}{{ t.register_button }}{% endblock %}
+{% block after %}<p class="foot">{{ t.register_have_account }} <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{{ t.register_login }}</a></p>{% endblock %}

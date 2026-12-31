@@ -1,0 +1,5 @@
+{% extends "admin/change_list.html" %}
+{% block content_title %}<h1>صفحه‌های پیدانشده</h1>{% endblock %}
+{% block content %}{% include "panel/content_tabs.html" %}{{ block.super }}
+{% if may_clear %}<details class="ui-confirm content-below"><summary>خالی کردن این فهرست</summary><div><p>همهٔ آدرس‌ها و شمارش بازدیدها پاک می‌شود. اگر دوباره کسی سراغشان بیاید، از نو ثبت می‌شوند.</p><form method="post" action="{% url 'admin:content_clear' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn is-danger">خالی کردن فهرست</button><a class="ui-btn" href="{% url 'admin:cms_missing_changelist' %}">نگه داشتن</a></form></div></details>{% endif %}{% endblock %}
+{% block result_list %}{% if cl.result_count or cl.query %}{{ block.super }}{% else %}<div class="ui-empty"><h2>هیچ صفحهٔ پیدانشده‌ای ثبت نشده</h2><p>اگر بازدیدکننده‌ای به آدرسی برود که در سایت نیست، آن آدرس این‌جا می‌آید.</p></div>{% endif %}{% endblock %}

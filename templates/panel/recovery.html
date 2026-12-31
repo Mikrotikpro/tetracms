@@ -1,0 +1,42 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/recovery.js' %}" defer></script>{% endblock %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}{% if off %}<div class="ui-empty"><h2>بازیابی روی این نصب روشن نیست</h2><p>بخشی از سرور که بکاپ می‌سازد و برمی‌گرداند این‌جا اجرا نمی‌شود. <a href="{% url 'admin:uploads_backup' %}">صفحهٔ بکاپ</a> مثل قبل کار می‌کند.</p></div>
+{% else %}<p class="ui-lead">بکاپ بسازید، دانلود کنید، یا سایت را از یک بکاپ برگردانید. هر کار را بخش جدای سرور انجام می‌دهد و نتیجه‌اش همین‌جا دیده می‌شود.</p>
+{% if silent %}<div class="ui-note is-bad" role="alert"><p><b>بخشی که کارها را انجام می‌دهد مشغول است یا اجرا نمی‌شود.</b>{% if seen %} آخرین نشانه: {{ seen }}.{% endif %} درخواست شما در صف می‌ماند. اگر تا یک ساعت دیگر هم همین بود، به پشتیبان سرور خبر بدهید.</p></div>{% endif %}
+{% if trouble %}<div class="ui-note is-bad"><p><b>{{ trouble }}</b> یک بکاپ تازه بسازید؛ اگر باز هم نشد، به پشتیبان سرور خبر بدهید.</p></div>{% endif %}
+{% if remind %}<div class="ui-note is-wait"><p><b>{% if days is None %}هنوز هیچ بکاپی دانلود نشده است.{% else %}آخرین دانلود {{ days|fa }} روز پیش بود.{% endif %}</b> اگر سرور خراب شود، فقط نسخه‌ای می‌ماند که دست خودتان است.</p></div>{% endif %}
+{% if not warned %}<div class="ui-note is-wait"><p>پیام تلگرام برای بازیابی تنظیم نشده است؛ اگر کسی بازیابی بخواهد، خبرتان نمی‌کنیم. تنظیمش روی سرور با دستور <bdi dir="ltr">./cms notice</bdi> است.</p></div>{% endif %}
+{% if jobs %}<section class="ui-card"><h2>کارهای اخیر</h2><div class="ui-scroll"><table class="ui-table"><thead><tr><th scope="col">کار</th><th scope="col">وضعیت</th><th scope="col">زمان</th></tr></thead><tbody>
+{% for job in jobs %}<tr><th scope="row"><a href="{% url 'admin:recovery_job' job.id %}">{{ job.title }}</a></th><td data-label="وضعیت"><span class="ui-badge {{ job.look }}">{{ job.badge }}</span></td><td data-label="زمان">{{ job.when }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<section class="ui-card"><h2>بکاپ تازه</h2><form method="post" action="{% url 'admin:recovery_new' %}">{% csrf_token %}
+<div class="ui-field is-short"><label for="scope">چه چیزی در آن باشد</label><select id="scope" name="scope"><option value="full">همه چیز</option><option value="content">فقط محتوا و تنظیمات</option></select><p class="ui-help">«فقط محتوا» کاربر، سفارش و رسید ندارد.</p></div>
+<label class="ui-check"><input type="checkbox" name="videos"><span>ویدیوها هم باشند<small>فایل را خیلی بزرگ می‌کند.</small></span></label>
+<div class="ui-acts"><button class="ui-btn is-main">ساختن بکاپ</button></div></form></section>
+<h2>بکاپ‌های روی سرور</h2>
+{% if downloaded %}<p class="ui-quiet">آخرین دانلود: {{ downloaded }}</p>{% endif %}
+{% if copies %}<div class="ui-scroll"><table class="ui-table"><thead><tr><th scope="col">زمان</th><th scope="col">ساخته‌شده</th><th scope="col">حجم</th><th scope="col">آزمایش برگرداندن</th></tr></thead><tbody>
+{% for copy in copies %}<tr><th scope="row"><a href="{% url 'admin:recovery_backup' copy.id %}">{{ copy.when }}</a></th><td data-label="ساخته‌شده">{{ copy.by }}{% if copy.scope == "content" %}، فقط محتوا{% endif %}</td><td data-label="حجم" class="ui-num">{{ copy.size_text }}</td><td data-label="آزمایش برگرداندن">{% if copy.trial == "ok" %}<span class="ui-badge is-ok">سالم</span>{% elif copy.trial == "failed" %}<span class="ui-badge is-bad">سالم نبود</span>{% else %}<span class="ui-quiet">نشده</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="ui-empty"><h2>هنوز بکاپی ساخته نشده</h2><p>اولین بکاپ خودکار ساعت ۰۳:۳۰ ساخته می‌شود، یا همین حالا یکی بسازید.</p></div>{% endif %}
+<section class="ui-card" id="upload" data-unfinished="{% url 'admin:recovery_upload_unfinished' %}" data-start="{% url 'admin:recovery_upload_start' %}" data-step="{% url 'admin:recovery_upload_state' '00000000000000000000000000000000' %}" data-chunk="{{ chunk }}" data-max="{{ max_size }}">
+<h2>بازیابی از فایلی که دارید</h2><p>فایل بکاپ را بفرستید. اگر اینترنت قطع شود، همان فایل را دوباره انتخاب کنید تا از همان‌جا ادامه پیدا کند.</p>
+{% csrf_token %}
+{% for upload in uploads %}<div class="ui-file" data-key="{{ upload.key }}" data-size="{{ upload.size }}"><div class="ui-head"><span class="ui-ltr">{{ upload.name }}</span><span class="ui-badge is-wait">نیمه‌تمام</span></div><progress class="ui-progress is-wait" max="100" value="{{ upload.percent }}" aria-label="آنچه رسیده"></progress><p class="ui-quiet">{{ upload.sent }} از {{ upload.whole }}، دو روز نگه داشته می‌شود.</p><div class="ui-acts"><button type="button" class="ui-btn is-remove" data-cancel="{{ upload.key }}">پاک کردن نیمه‌تمام</button></div></div>{% endfor %}
+{% for upload in arrived %}<div class="ui-file" data-key="{{ upload.key }}"><div class="ui-head"><span class="ui-ltr">{{ upload.name }}</span><span class="ui-badge is-ok">رسیده، {{ upload.whole }}</span></div>
+<form method="post" action="{% url 'admin:recovery_check' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ upload.key }}">
+<div class="ui-field is-short"><label for="p{{ upload.key }}">رمز فایل</label><input id="p{{ upload.key }}" type="password" name="file_password" dir="ltr" autocomplete="off" required></div>
+<div class="ui-acts"><button class="ui-btn">بررسی فایل</button><button type="button" class="ui-btn is-remove" data-cancel="{{ upload.key }}">پاک کردن فایل</button></div></form></div>{% endfor %}
+<div class="ui-field"><label for="backup_file">فایل بکاپ (<bdi dir="ltr">.cmsbackup</bdi>)</label><input id="backup_file" type="file" accept=".cmsbackup"></div>
+<div id="upload_box" hidden><progress class="ui-progress" max="100" value="0" aria-label="پیشرفت فرستادن فایل"></progress><p class="ui-quiet" id="upload_text" role="status"></p><div class="ui-acts"><button type="button" class="ui-btn" id="upload_again" hidden>ادامه</button></div></div>
+<form id="upload_check" method="post" action="{% url 'admin:recovery_check' %}" hidden>{% csrf_token %}<input type="hidden" name="target">
+<div class="ui-note is-ok"><p>فایل کامل رسید. رمزی را که برای این فایل گذاشته‌اید بنویسید تا بررسی شود. هنوز چیزی تغییر نکرده است.</p></div>
+<div class="ui-field is-short"><label for="file_password">رمز فایل</label><input id="file_password" type="password" name="file_password" dir="ltr" autocomplete="off" required></div>
+<div class="ui-acts"><button class="ui-btn is-main">بررسی فایل</button></div></form>
+<noscript><p class="ui-note is-wait">برای فرستادن فایل، جاوااسکریپت مرورگر باید روشن باشد.</p></noscript></section>
+{% if back %}<details class="ui-confirm"><summary>بازگشت به حالت پیش از بازیابی ({{ back.when }})</summary><div>
+<p>سایت همان می‌شود که پیش از آن بازیابی بود. <b>هر چه بعد از آن ثبت شده، از جمله خریدها و کاربران تازه، از دست می‌رود.</b> {% if terminal_all %}بعد از تأیید روی سرور اجرا می‌شود.{% else %}ده دقیقه بعد اجرا می‌شود و تا آن موقع می‌توانید متوقفش کنید.{% endif %}</p>
+<form method="post" action="{% url 'admin:recovery_back' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ back.target }}">
+{% include "panel/recovery_proof.html" with form="back" %}
+<div class="ui-field is-short"><label for="back_site">نام سایت: <bdi dir="ltr">{{ site_name }}</bdi></label><input id="back_site" name="site" dir="ltr" autocomplete="off" required></div>
+<div class="ui-acts"><button class="ui-btn is-remove">بازگشت به حالت قبل</button></div></form></div></details>{% endif %}
+{% endif %}{% endblock %}

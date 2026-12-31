@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content_title %}<div class="ui-head"><h1>بستن موقت سایت</h1><span class="ui-badge {% if services.maintenance %}is-wait{% else %}is-ok{% endif %}">{% if services.maintenance %}سایت بسته است{% else %}سایت باز است{% endif %}</span></div>{% endblock %}
+{% block content %}<p class="ui-lead">برای وقتی که دارید چیزی را عوض می‌کنید و نمی‌خواهید بازدیدکننده‌ها نیمه‌کاره‌اش را ببینند. بیشتر از یکی دو روز بسته نگذارید؛ گوگل صفحه‌ها را کم‌کم کنار می‌گذارد.</p>
+{% if services.maintenance %}<div class="ui-note is-wait"><p><b>الان بازدیدکننده‌ها و دانشجوها سایت را نمی‌بینند.</b> کسی نمی‌تواند بخرد، رسید بفرستد یا درسی ببیند. کارتان که تمام شد، سایت را باز کنید.</p></div>{% endif %}
+<form method="post" action="{% url 'admin:services_maintenance_save' %}">{% csrf_token %}
+<section class="ui-card">{% include "panel/services_field.html" with field=form.text help="مثلاً: تا ساعت ۶ عصر برمی‌گردیم. خالی یعنی متن آماده. برای دیدن صفحه، بعد از بستن، سایت را در یک پنجرهٔ ناشناس باز کنید." %}
+<div class="ui-acts"><button class="ui-btn{% if not services.maintenance %} is-main{% endif %}">ذخیرهٔ متن</button>{% if services.maintenance %}<button class="ui-btn is-main" name="to" value="open">باز کردن سایت</button>{% endif %}</div></section>
+{% if not services.maintenance %}<details class="ui-confirm"><summary>بستن سایت</summary><div><p>تا وقتی دوباره بازش نکنید، بازدیدکننده‌ها و دانشجوها به جای هر صفحه همین متن را می‌بینند. <b>خرید، فرستادن رسید و دیدن درس‌ها هم بسته می‌شود.</b> شما و همکارها، بعد از ورود، سایت را مثل همیشه می‌بینید.</p>
+<div class="ui-acts"><button class="ui-btn is-danger" name="to" value="close">بستن سایت</button><a class="ui-btn is-quiet" href="{% url 'admin:services_maintenance' %}">باز نگه داشتن</a></div></div></details>{% endif %}
+</form>{% endblock %}

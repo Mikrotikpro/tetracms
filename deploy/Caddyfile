@@ -1,0 +1,6 @@
+# The certificate is made and renewed by Caddy itself. DOMAIN comes from .env; "localhost" gives a certificate of its own (for a trial).
+{$DOMAIN} {
+	encode zstd gzip
+	header -Server
+	reverse_proxy {$UPSTREAM}
+}

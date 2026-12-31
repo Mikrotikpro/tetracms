@@ -1,0 +1,2 @@
+{% load look %}<h2>{{ t.account_courses }}</h2><br>
+<div class="grid">{% for item in data.enrollments %}<article class="card"><h2>{{ item.course.title }}</h2><br><a class="btn" href="{% url 'learn' item.course.slug %}">{{ t.account_open }}</a></article>{% empty %}<p>{{ t.account_empty }} <a class="lnk" href="{% url 'courses' %}">{{ t.account_browse }}</a></p>{% endfor %}</div>

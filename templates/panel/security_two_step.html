@@ -1,0 +1,35 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/security.css' %}">{% endblock %}
+{% block content_title %}<h1>ورود دومرحله‌ای</h1>{% endblock %}
+{% block content %}{% if codes %}
+<div class="ui-note is-ok" role="status"><p>{% if action == "confirm" %}<b>ورود دومرحله‌ای روشن شد.</b> از ورود بعدی، عدد گوشی هم لازم است.{% else %}<b>کدهای تازه آماده است.</b> کدهای قبلی دیگر کار نمی‌کنند.{% endif %}</p></div>
+<section class="ui-card"><h2>کدهای اضطراری</h2><p>برای روزی که گوشی همراهتان نیست. هر کد یک بار کار می‌کند. این کدها <b>فقط همین یک بار</b> نشان داده می‌شوند؛ جایی بیرون از گوشی نگهشان دارید.</p>
+<ul class="ui-codes">{% for code in codes %}<li><span class="ui-ltr">{{ code }}</span></li>{% endfor %}</ul>
+<div class="ui-acts"><a class="ui-btn is-main" href="{% url 'admin:security_two_step' %}">کدها را نگه داشتم</a><a class="ui-btn" download="backup-codes.txt" href="data:text/plain,{{ file }}">دانلود فایل متنی</a></div></section>
+{% else %}<p class="ui-lead">بعد از رمز، یک عدد شش‌رقمی از گوشی خودتان هم لازم می‌شود. اگر کسی رمزتان را بداند، باز هم نمی‌تواند وارد پنل شود.</p>
+{% if qr %}<section class="ui-card"><ol class="ui-steps"><li class="is-done"><h2>رمز حساب</h2><p>تأیید شد.</p></li>
+<li><h2>برنامهٔ گوشی</h2><p>یکی از این‌ها را از فروشگاه گوشی نصب کنید: <span class="ui-ltr">Google Authenticator</span>، <span class="ui-ltr">Aegis</span> یا <span class="ui-ltr">2FAS</span>.</p></li>
+<li aria-current="step"><h2>اسکن کد</h2><p>در برنامه «+» را بزنید و این کد را اسکن کنید.</p>
+<div role="img" aria-label="کد QR برای برنامهٔ ورود دومرحله‌ای">{{ qr }}</div>
+<details><summary>با همین گوشی کار می‌کنم و نمی‌توانم اسکن کنم</summary><p>این کلید را در برنامه وارد کنید:</p><p class="ui-ltr">{{ secret }}</p></details>
+<form method="post">{% csrf_token %}<div class="ui-field is-short"><label for="id_code">عدد شش‌رقمی برنامه</label>
+<input id="id_code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="7" required{% if problem %} autofocus aria-invalid="true" aria-describedby="code_error"{% endif %}>{% if problem %}<p class="ui-error" id="code_error" role="alert">{{ problem }}</p>{% endif %}</div>
+<div class="ui-acts"><button class="ui-btn is-main" name="action" value="confirm">روشن کردن</button><button class="ui-btn is-quiet" name="action" value="cancel" formnovalidate>انصراف</button></div></form></li>
+<li><h2>کدهای اضطراری</h2><p>بعد از روشن شدن، ده کد برای روزی که گوشی همراهتان نیست می‌گیرید.</p></li></ol></section>
+{% elif device %}<div class="ui-note is-ok"><p><b>روشن است.</b> {% if device.backup_codes %}{{ device.backup_codes|length|fa }} کد اضطراری مانده است.{% else %}هیچ کد اضطراری‌ای نمانده است؛ کدهای تازه بگیرید.{% endif %}</p></div>
+{% if problem %}<div class="ui-note is-bad" role="alert"><p>{{ problem }}</p></div>{% endif %}
+<details class="ui-confirm is-calm"{% if action == "codes" %} open{% endif %}><summary>گرفتن کدهای اضطراری تازه</summary><div><p>ده کد تازه می‌گیرید و کدهای قبلی از کار می‌افتند.</p>
+<form method="post">{% csrf_token %}<div class="ui-field is-short"><label for="codes_password">رمز حساب</label><input id="codes_password" name="password" type="password" dir="ltr" autocomplete="current-password" required></div>
+<div class="ui-acts"><button class="ui-btn" name="action" value="codes">گرفتن کدهای تازه</button></div></form></div></details>
+<details class="ui-confirm is-calm"{% if action == "start" %} open{% endif %}><summary>جابه‌جایی به گوشی تازه</summary><div><p>تا کد گوشی تازه را وارد نکنید، گوشی فعلی کار می‌کند.</p>
+<form method="post">{% csrf_token %}<div class="ui-field is-short"><label for="start_password">رمز حساب</label><input id="start_password" name="password" type="password" dir="ltr" autocomplete="current-password" required></div>
+<div class="ui-field is-short"><label for="start_code">عدد گوشی فعلی یا یک کد اضطراری</label><input id="start_code" name="code" type="text" dir="ltr" autocomplete="one-time-code" maxlength="20" required></div>
+<div class="ui-acts"><button class="ui-btn" name="action" value="start">ادامه</button></div></form></div></details>
+<details class="ui-confirm"{% if action == "off" %} open{% endif %}><summary>خاموش کردن ورود دومرحله‌ای</summary><div><p>از آن به بعد هر کس رمز شما را بداند وارد پنل می‌شود. کدهای اضطراری هم از کار می‌افتند.</p>
+<form method="post">{% csrf_token %}<div class="ui-field is-short"><label for="off_password">رمز حساب</label><input id="off_password" name="password" type="password" dir="ltr" autocomplete="current-password" required></div>
+<div class="ui-field is-short"><label for="off_code">عدد گوشی یا یک کد اضطراری</label><input id="off_code" name="code" type="text" dir="ltr" autocomplete="one-time-code" maxlength="20" required></div>
+<div class="ui-acts"><button class="ui-btn is-danger" name="action" value="off">خاموش کردن</button></div></form></div></details>
+{% else %}<section class="ui-card"><h2>روشن کردن</h2><p>یک برنامهٔ رایگان روی گوشی لازم دارید: <span class="ui-ltr">Google Authenticator</span>، <span class="ui-ltr">Aegis</span> یا <span class="ui-ltr">2FAS</span>. دو دقیقه طول می‌کشد.</p>
+<form method="post">{% csrf_token %}<div class="ui-field is-short"><label for="id_password">اول رمز حساب خودتان</label>
+<input id="id_password" name="password" type="password" dir="ltr" autocomplete="current-password" required{% if problem %} autofocus aria-invalid="true" aria-describedby="password_error"{% endif %}>{% if problem %}<p class="ui-error" id="password_error" role="alert">{{ problem }}</p>{% endif %}</div>
+<div class="ui-acts"><button class="ui-btn is-main" name="action" value="start">ادامه</button></div></form></section>{% endif %}{% endif %}{% endblock %}

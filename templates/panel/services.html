@@ -1,0 +1,54 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/services.js' %}" defer></script>{% endblock %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}<p class="ui-lead">بدون این‌ها هم سایت کار می‌کند؛ فقط کد بازیابی رمز و خبر رسیدها فرستاده نمی‌شود.</p>
+{% if sms_form.errors or telegram_form.errors %}<div class="ui-note is-bad" role="alert" tabindex="-1" data-focus><p><b>ذخیره نشد.</b> دلیلش زیر همان خانه نوشته شده است. کلید را باید دوباره وارد کنید.</p></div>{% endif %}
+
+
+<section class="ui-card" id="sms"><div class="ui-head"><h2>پیامک (کاوه‌نگار)</h2><span class="ui-badge {{ sms_state.0 }}">{{ sms_state.1 }}</span></div>
+{% if services.kavenegar_key and not has_key %}<div class="ui-note is-bad"><p><b>پیامک خاموش شده است.</b> کلید ذخیره‌شده دیگر خوانده نمی‌شود. کلید را دوباره وارد و ذخیره کنید.</p></div>
+{% elif server %}<div class="ui-note"><p>الان پیامک با تنظیمات سرور کار می‌کند. اگر این‌جا کلید ثبت کنید، از آن به بعد فقط تنظیمات همین صفحه حساب است.</p></div>{% endif %}
+<details{% if not has_key and not server %} open{% endif %}><summary>کلید و الگو را از کجا بیاورم؟</summary>
+<ol class="ui-steps">
+<li><h3>حساب کاوه‌نگار</h3><p>در <a href="https://console.kavenegar.com" target="_blank" rel="noopener noreferrer">پنل کاوه‌نگار</a> ثبت‌نام کنید و حساب را شارژ کنید. برای فرستادن کد، «سرویس پیشرفته» باید فعال باشد؛ اگر نیست، از پشتیبانی کاوه‌نگار بخواهید.</p></li>
+<li><h3>ساختن الگو</h3><p>صفحهٔ <a href="https://console.kavenegar.com/verification" target="_blank" rel="noopener noreferrer">الگوی اعتبارسنجی</a> را باز کنید و یک الگو بسازید. نام الگو انگلیسی و بدون فاصله و خط زیر باشد، مثل <span class="ui-ltr">recover</span>. متنش را این‌طور بنویسید:</p><p><b>کد بازیابی رمز {{ brand }}: <bdi dir="ltr">%token</bdi></b></p><p>کاوه‌نگار به جای <bdi dir="ltr">%token</bdi> کد را می‌گذارد. آن را درست به همین شکل و با علامت درصد در سمت چپ بنویسید.</p></li>
+<li><h3>صبر برای تأیید</h3><p>تا کاوه‌نگار الگو را تأیید نکند، پیامکی فرستاده نمی‌شود.</p></li>
+<li><h3>کپی کردن کلید</h3><p>در پنل کاوه‌نگار، «تنظیمات»، «تنظیمات امنیتی»، بخش <span class="ui-ltr">API Key</span> را باز و کلید را کپی کنید. آن را به کسی ندهید و در پیام نفرستید.</p></li>
+</ol></details>
+<form method="post" action="{% url 'admin:services_sms' %}">{% csrf_token %}
+<label class="ui-check is-switch">{{ sms_form.enabled }}<span>روشن<small id="id_sms-enabled_text">کد بازیابی رمز با پیامک می‌رود.</small></span></label>
+{% if has_key %}{% include "panel/services_field.html" with field=sms_form.key stored=True help="برای نگه داشتن کلید فعلی، خالی بگذارید. کلید ثبت‌شده دیگر نشان داده نمی‌شود." %}{% else %}{% include "panel/services_field.html" with field=sms_form.key help="بعد از ذخیره دیگر نشان داده نمی‌شود." %}{% endif %}
+{% include "panel/services_field.html" with field=sms_form.template short=True help="درست همان نامی که در پنل کاوه‌نگار نوشته‌اید." %}
+<div class="ui-acts"><button class="ui-btn is-main">ذخیرهٔ پیامک</button></div></form></section>
+
+<section class="ui-card"><h2>پیامک آزمایشی</h2>
+{% if not can_test %}<p class="ui-help">اول کلید و نام الگو را ذخیره کنید.</p>
+{% elif not mobile %}<p>پیامک آزمایشی فقط به موبایل خودتان می‌رود و در حساب شما شماره‌ای نیست.</p><div class="ui-acts"><a class="ui-btn" href="{{ account_url }}">نوشتن شمارهٔ موبایل</a></div>
+{% else %}<p>به موبایل خودتان می‌رود: {{ mobile }}. هزینهٔ یک پیامک از حساب کاوه‌نگار کم می‌شود.</p>
+<form method="post" action="{% url 'admin:services_sms_test' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn" data-wait="در حال فرستادن…">فرستادن پیامک آزمایشی</button></form>{% endif %}</section>
+{% if services.kavenegar_key %}<details class="ui-confirm"><summary>حذف کلید کاوه‌نگار</summary><div><p>کلید از سایت پاک می‌شود و <b>برنمی‌گردد</b>؛ برای برگشتن باید دوباره آن را از کاوه‌نگار کپی کنید. الگو در کاوه‌نگار می‌ماند.</p>
+<form method="post" action="{% url 'admin:services_sms_remove' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn is-danger">حذف کلید کاوه‌نگار</button><a class="ui-btn is-quiet" href="{% url 'admin:services_settings' %}">نگه داشتن</a></form></div></details>{% endif %}
+
+<section class="ui-card" id="telegram"><div class="ui-head"><h2>تلگرام</h2><span class="ui-badge {{ telegram_state.0 }}">{{ telegram_state.1 }}</span></div>
+<p>هر رسید تازه و هر تغییر کارت بانکی، همان لحظه در تلگرام خبر داده می‌شود.</p>
+{% if services.telegram_token and not has_token %}<div class="ui-note is-bad"><p><b>خبرها خاموش شده است.</b> توکن ذخیره‌شده دیگر خوانده نمی‌شود. توکن را دوباره وارد و ذخیره کنید.</p></div>{% endif %}
+<ol class="ui-steps">
+<li{% if has_token %} class="is-done"{% endif %}><h3>ساختن ربات</h3><p>در تلگرام <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">@BotFather</bdi></a> را باز کنید و <bdi dir="ltr">/newbot</bdi> را بفرستید. اول یک نام دلخواه بنویسید، بعد یک نام کاربری انگلیسی که آخرش <bdi dir="ltr">bot</bdi> باشد. در جواب، توکن را می‌گیرید؛ چیزی شبیه <bdi dir="ltr">123456:ABC-DEF…</bdi></p></li>
+<li{% if has_token %} class="is-done"{% else %} aria-current="step"{% endif %}><h3>توکن ربات</h3>
+<form method="post" action="{% url 'admin:services_telegram' %}">{% csrf_token %}
+{% if has_token %}{% include "panel/services_field.html" with field=telegram_form.token stored=True help="برای نگه داشتن توکن فعلی، خالی بگذارید. توکن ثبت‌شده دیگر نشان داده نمی‌شود." %}{% else %}{% include "panel/services_field.html" with field=telegram_form.token help="هر کس این توکن را داشته باشد، صاحب ربات است. آن را به کسی ندهید." %}{% endif %}
+<label class="ui-check is-switch">{{ telegram_form.enabled }}<span>خبر رسید تازه<small id="id_telegram-enabled_text">نام دوره، مبلغ و لینک پنل. نام و شمارهٔ خریدار فرستاده نمی‌شود.</small></span></label>
+<div class="ui-acts"><button class="ui-btn is-main">ذخیرهٔ تلگرام</button></div></form></li>
+<li{% if has_token and services.telegram_chat %} class="is-done"{% elif has_token %} aria-current="step"{% endif %}><h3>گیرندهٔ خبر</h3>
+{% if services.telegram_chat %}<p>انتخاب شده، با شناسهٔ <bdi dir="ltr">{{ services.telegram_chat }}</bdi></p>{% endif %}
+{% if has_token %}<p>در تلگرام ربات خودتان را باز کنید، «<bdi dir="ltr">Start</bdi>» را بزنید و یک پیام بدهید. برای گروه یا کانال، ربات را عضو آن کنید. بعد این دکمه را بزنید.</p>
+<form method="post" action="{% url 'admin:services_telegram_find' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn" data-wait="در حال گشتن…">پیدا کردن گفتگوی من</button></form>
+{% if chats %}<div class="ui-note is-wait"><p>هر کسی که به ربات پیام داده باشد این‌جا دیده می‌شود. فقط خودتان یا گروه خودتان را انتخاب کنید.</p></div><form method="post" action="{% url 'admin:services_telegram_chat' %}">{% csrf_token %}<fieldset class="ui-group"><legend>خبرها به کدام گفتگو برود؟</legend>
+{% for number, name, kind in chats %}<label class="ui-check"><input type="radio" name="chat" value="{{ number }}" required{% if number == services.telegram_chat %} checked{% endif %}><span>{{ kind }}: <bdi>{{ name }}</bdi><small><bdi dir="ltr">{{ number }}</bdi></small></span></label>{% endfor %}</fieldset>
+<div class="ui-acts"><button class="ui-btn is-main">ذخیرهٔ گیرنده</button></div></form>{% endif %}
+{% else %}<p>بعد از ذخیرهٔ توکن، گفتگوی شما این‌جا پیدا می‌شود.</p>{% endif %}</li>
+<li><h3>امتحان</h3>{% if has_token and services.telegram_chat %}<form method="post" action="{% url 'admin:services_telegram_test' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn" data-wait="در حال فرستادن…">فرستادن پیام آزمایشی</button></form>{% else %}<p>وقتی گیرنده انتخاب شد، از این‌جا یک پیام آزمایشی بفرستید.</p>{% endif %}</li>
+</ol></section>
+{% if services.telegram_token %}<details class="ui-confirm"><summary>حذف توکن ربات</summary><div><p>توکن و گیرندهٔ خبر از سایت پاک می‌شوند و دیگر خبری به تلگرام نمی‌رود. خود ربات در تلگرام می‌ماند.</p>
+<form method="post" action="{% url 'admin:services_telegram_remove' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn is-danger">حذف توکن ربات</button><a class="ui-btn is-quiet" href="{% url 'admin:services_settings' %}">نگه داشتن</a></form></div></details>{% endif %}
+{% endblock %}

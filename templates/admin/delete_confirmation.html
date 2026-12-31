@@ -1,0 +1,2 @@
+{% extends "admin/delete_confirmation.html" %}{% load admin_urls %}
+{% block breadcrumbs %}{% url opts|admin_urlname:'change' object.pk|admin_urlquote as address %}{% include "admin/_crumbs.html" with object_url=address object_name=object|stringformat:"s" last="حذف" %}{% endblock %}

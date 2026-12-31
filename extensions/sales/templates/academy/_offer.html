@@ -1,0 +1,4 @@
+{% if waiting %}<p>{{ t.course_waiting }}</p><a class="btn" href="{% url 'order' waiting.pk %}">{{ t.course_order }}</a>
+  {% else %}{% include "academy/_price.html" %}
+  {% if user.is_authenticated %}<form method="post" action="{% url 'buy' course.slug %}">{% csrf_token %}<button class="btn">{{ t.course_buy }}</button></form>
+  {% else %}<a class="btn" href="{% url 'register' %}?next={{ course.get_absolute_url|urlencode }}">{{ t.course_register }}</a><p class="small">{{ t.course_have_account }} <a class="lnk" href="{% url 'login' %}?next={{ course.get_absolute_url|urlencode }}">{{ t.course_login }}</a></p>{% endif %}{% endif %}

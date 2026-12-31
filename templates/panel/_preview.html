@@ -1,0 +1,5 @@
+<section class="ui-card"><h2>پیش‌نمایش</h2>
+<nav class="ui-tabs" aria-label="اندازهٔ پیش‌نمایش"><a href="?{% if file %}file={{ file }}&amp;{% endif %}page={{ shown|urlencode }}&amp;w=phone"{% if phone %} aria-current="page"{% endif %}>موبایل</a><a href="?{% if file %}file={{ file }}&amp;{% endif %}page={{ shown|urlencode }}&amp;w=desktop"{% if not phone %} aria-current="page"{% endif %}>کامپیوتر</a></nav>
+<nav class="ui-tabs" aria-label="صفحهٔ پیش‌نمایش">{% for name, address in addresses %}<a href="?{% if file %}file={{ file }}&amp;{% endif %}page={{ address|urlencode }}&amp;w={% if phone %}phone{% else %}desktop{% endif %}"{% if address == shown %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+{# sandbox here only stops forms, popups and leaving the page: with allow-same-origin the framed page is this site. It needs that for the session and the fonts. A theme has no script. #}
+<div class="look-frame{% if not phone %} is-desktop{% endif %}"><iframe src="{{ preview }}" title="پیش‌نمایش سایت" sandbox="allow-scripts allow-same-origin"></iframe></div></section>

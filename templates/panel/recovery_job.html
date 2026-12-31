@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/recovery.js' %}" defer></script>{% endblock %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}<p><a href="{% url 'admin:recovery_home' %}">بازگشت به بازیابی</a></p>
+<section class="ui-card"{% if not job.finished %} id="watch" data-url="{% url 'admin:recovery_job_state' job.id %}" data-state="{{ watch }}"{% endif %}>
+<div class="ui-head"><h2>وضعیت</h2><span class="ui-badge {{ job.look }}" id="badge">{{ job.badge }}</span></div>
+{% if job.text %}<p>{{ job.text }}</p>{% endif %}
+{% if stop.state == "refused" or stop.state == "failed" %}<div class="ui-note is-bad" role="alert">{% if job.state == "waiting" or job.state == "confirm" %}<p><b>توقف پذیرفته نشد و کار هنوز منتظر است.</b> {{ stop.text }} دوباره «متوقف کن» را بزنید.</p>{% else %}<p><b>درخواست توقف اثر نکرد.</b> {{ stop.text }}</p>{% endif %}</div>{% elif stop.state == "queued" or stop.state == "running" %}{% if job.state == "waiting" or job.state == "confirm" %}<div class="ui-note is-wait"><p>درخواست توقف فرستاده شد و هنوز خوانده نشده است.</p></div>{% endif %}{% endif %}
+{% if not job.finished %}<progress class="ui-progress{% if job.state == 'waiting' or job.state == 'confirm' %} is-wait{% endif %}" aria-label="در حال انجام"></progress><p class="ui-quiet" id="watch_text" role="status">می‌توانید این صفحه را ببندید؛ کار ادامه پیدا می‌کند.</p>{% endif %}
+{% if job.state == "waiting" %}<p><b>تا <span data-seconds="{{ seconds }}">{{ seconds|fa }}</span> ثانیهٔ دیگر شروع می‌شود.</b> در آن لحظه سایت چند دقیقه بسته می‌شود و همه باید دوباره وارد شوند.</p>{% endif %}
+{% if job.state == "confirm" %}<p>روی سرور، در پوشهٔ سایت، دستور <bdi dir="ltr">./cms confirm</bdi> را اجرا کنید. تا آن موقع چیزی تغییر نمی‌کند.</p>{% endif %}
+{% if job.state == "waiting" or job.state == "confirm" %}<form method="post" action="{% url 'admin:recovery_stop' %}" class="ui-acts">{% csrf_token %}<input type="hidden" name="target" value="{{ job.id }}"><button class="ui-btn is-remove">متوقف کن</button></form>{% endif %}
+{% if job.state == "running" and job.kind == "backup.restore" %}<p>در حین بازیابی سایت بسته می‌شود و این صفحه جواب نمی‌دهد. چند دقیقهٔ دیگر دوباره وارد شوید.</p>{% endif %}
+{% if download %}<p><a class="ui-btn is-main" href="{{ download }}">دانلود فایل</a></p><p class="ui-help">با رمزی باز می‌شود که گذاشتید. تا یک روز می‌ماند.</p>{% endif %}
+</section>
+{% if retry %}<section class="ui-card"><h2>دوباره امتحان کنید</h2><p>فایل هنوز روی سرور است؛ لازم نیست دوباره بفرستید.</p>
+<form method="post" action="{% url 'admin:recovery_check' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ retry }}">
+<div class="ui-field is-short"><label for="file_password">رمز فایل</label><input id="file_password" type="password" name="file_password" dir="ltr" autocomplete="off" required></div>
+<div class="ui-acts"><button class="ui-btn is-main">بررسی دوباره</button></div></form></section>{% endif %}
+{% if report %}{% include "panel/recovery_report.html" %}{% endif %}
+{% if sha256 %}<p class="ui-help">اثر انگشت فایل: <bdi dir="ltr">{{ sha256 }}</bdi></p>{% endif %}
+{% if target %}<section class="ui-confirm"><h2>بازیابی از این فایل</h2>
+<p>محتوای سایت با این فایل عوض می‌شود. {% if terminal %}تا روی سرور با دستور <bdi dir="ltr">./cms confirm</bdi> تأییدش نکنید اجرا نمی‌شود.{% else %}ده دقیقه بعد اجرا می‌شود و تا آن موقع می‌توانید متوقفش کنید.{% endif %} وضعیت پیشین تا هفت روز برای برگشتن می‌ماند.</p>
+<form method="post" action="{% url 'admin:recovery_restore' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ target }}">
+{% if not own %}<div class="ui-field is-short"><label for="file_password">رمز فایل (دوباره؛ جایی نگه داشته نمی‌شود)</label><input id="file_password" type="password" name="file_password" dir="ltr" autocomplete="off" required></div>{% endif %}
+{% include "panel/recovery_proof.html" with form="restore" %}
+<div class="ui-field is-short"><label for="site">نام سایت را بنویسید: <bdi dir="ltr">{{ site_name }}</bdi></label><input id="site" name="site" dir="ltr" autocomplete="off" required></div>
+<div class="ui-acts"><button class="ui-btn is-remove">بازیابی سایت</button></div></form></section>{% endif %}
+{% endblock %}

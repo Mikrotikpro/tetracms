@@ -1,0 +1,17 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زود برمی‌گردیم | {{ brand }}</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a101c">
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<header class="top"><div class="w"><b class="logo">{{ brand }}</b></div></header>
+<main id="main" class="page"><div class="w block"><div class="form"><h1>زود برمی‌گردیم</h1>
+<p>{% if text %}{{ text|linebreaksbr }}{% else %}داریم چیزی را در سایت درست می‌کنیم. کمی بعد دوباره سر بزن.{% endif %}</p>
+{% if site.support_url %}<p class="foot">کار فوری داری؟ <a href="{{ site.support_url }}" rel="noopener">در تلگرام پیام بده</a></p>{% endif %}</div></div></main>
+</body></html>

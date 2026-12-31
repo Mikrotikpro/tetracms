@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}{% block usertools %}{% endblock %}{% block breadcrumbs %}{% endblock %}
+{% block content_title %}<h1>کد دوم ورود</h1>{% endblock %}
+{% block content %}{% if not readable %}<div class="ui-note is-bad" role="alert"><p><b>کلید ورود دومرحله‌ای این حساب خوانده نمی‌شود</b> و پنل برای آن بسته می‌ماند. کسی که به سرور دسترسی دارد باید این دستور را بزند:</p><p class="ui-ltr">manage.py reset_2fa {{ email }}</p></div>
+{% else %}<form method="post">{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<div class="ui-field"><label for="id_code">عدد شش‌رقمی برنامهٔ گوشی</label>
+<input id="id_code" name="code" type="text" dir="ltr" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20" required autofocus aria-describedby="code_help{% if problem %} code_error" aria-invalid="true{% endif %}">
+{% if problem %}<p class="ui-error" id="code_error" role="alert">{{ problem }}</p>{% endif %}
+<p class="ui-help" id="code_help">گوشی همراهتان نیست؟ یکی از کدهای اضطراری را همین‌جا بنویسید.</p>
+<p class="ui-help">کدها هم نیست؟ از مدیر کل بخواهید ورود دومرحله‌ای شما را خاموش کند. اگر مدیر کل خودتان هستید، از پشتیبان سرور بخواهید.</p></div>
+<div class="ui-acts"><button class="ui-btn is-main">ورود به پنل</button></div></form>{% endif %}
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<div class="ui-acts"><button class="ui-btn is-quiet">خروج از این حساب</button></div></form>{% endblock %}

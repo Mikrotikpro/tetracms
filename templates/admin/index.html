@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}{% load fa %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}<div id="content-main" class="dash">
+{% for notice in notices %}<div class="ui-note is-wait"><p>{{ notice.text }}</p><div class="ui-acts"><a class="ui-btn" href="{{ notice.url }}">{{ notice.button }}</a></div></div>{% endfor %}
+<div class="ui-tiles">{% for tile in tiles %}<a class="ui-tile{% if tile.hot %} is-hot{% endif %}" href="{{ tile.url }}"><b>{{ tile.title|fa }}</b>{{ tile.text }}</a>{% endfor %}</div>
+<nav class="ui-card" aria-label="میان‌برها"><div class="ui-acts">{% for title, url in shortcuts %}<a class="ui-btn{% if forloop.first %} is-main{% endif %}" href="{{ url }}">{{ title }}</a>{% endfor %}<a class="ui-btn is-quiet" href="{% url 'home' %}">دیدن سایت</a></div></nav>
+<div class="ui-cards">{% for group in panel_nav %}<section class="ui-card"><h2>{{ group.name }}</h2><ul class="ui-links">{% for item in group.items %}<li><a href="{{ item.url }}">{{ item.title }}</a>{% if item.add_url %}<a class="add" href="{{ item.add_url }}" aria-label="افزودن به {{ item.title }}">افزودن</a>{% endif %}</li>{% endfor %}</ul></section>{% endfor %}</div></div>{% endblock %}
+{% block sidebar %}{% endblock %}

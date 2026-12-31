@@ -1,0 +1,41 @@
+{% load static look %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ brand }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ t.site_description|put:teacher }}{% endblock %}">
+{% block robots %}<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}"><meta property="og:locale" content="fa_IR"><meta property="og:site_name" content="{{ brand }}">
+<meta property="og:url" content="{{ canonical }}"><meta property="og:title" content="{% block og_title %}{{ brand }}{% endblock %}"><meta property="og:description" content="{% block og_description %}{{ t.site_description|put:teacher }}{% endblock %}">
+<meta property="og:image" content="{% block og_image %}{{ share_image }}{% endblock %}"><meta name="twitter:card" content="summary_large_image">{% block og %}{% endblock %}{% endblock %}
+<meta name="theme-color" content="{{ theme_color }}">{% for name, code in site_codes %}<meta name="{{ name }}" content="{{ code }}">{% endfor %}
+{% if icon %}<link rel="icon" href="{{ icon }}" type="image/png"><link rel="apple-touch-icon" href="{{ icon }}">
+{% else %}<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="48x48">
+<link rel="apple-touch-icon" href="{% static 'img/icon-180.png' %}">{% endif %}
+<link rel="preload" href="{% static 'fonts/rubik.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/rubik-r.woff2' %}" as="font" type="font/woff2" crossorigin>
+{% block early %}{% endblock %}
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+{% block head %}{% endblock %}{% if theme_css %}
+<link rel="stylesheet" href="{{ theme_css }}">{% endif %}{% if measure %}
+<link rel="stylesheet" href="{% static 'css/measure.css' %}">{% endif %}
+</head>
+<body>
+<a class="skip" href="#main">{{ t.skip }}</a>
+{% url 'home' as home %}
+<header class="top{% if menu.desktop|length > 5 %} many{% endif %}{% if brand|length > 14 or t.header_cta|length > 15 or t.header_menu|length > 4 or t.header_login|length > 8 or t.header_account|length > 8 %} tight{% endif %}"><div class="w">
+  <a class="logo" href="{{ home }}">{% if logo %}<img src="{{ logo }}" alt="{{ brand }}" width="{{ theme.logo_width }}" height="{{ theme.logo_height }}">{% else %}{{ brand|two_tone }}{% endif %}</a>
+  <nav aria-label="{{ t.nav_main }}">{% for item in menu.desktop %}{% include "academy/_link.html" %}{% endfor %}</nav>
+  <details class="menu"><summary>{{ t.header_menu }}</summary><div>{% for item in menu.mobile %}{% include "academy/_link.html" %}{% endfor %}<a href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{{ t.header_account }}{% else %}{{ t.header_login }}{% endif %}</a></div></details>
+  <a class="in" href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}{{ t.header_account }}{% else %}{{ t.header_login }}{% endif %}</a>{% if cta %}<a class="cta" href="{{ cta }}">{{ t.header_cta }}</a>{% endif %}
+</div>{% if request.path == home %}<i id="bar"></i>{% endif %}</header>
+{% block main %}<main id="main" class="page">
+{% if messages %}<ul class="msgs w" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+{% block content %}{% endblock %}</main>{% endblock %}
+<footer><div class="w"><a class="logo" href="{{ home }}">{% if logo %}<img src="{{ logo }}" alt="{{ brand }}" width="{{ theme.logo_width }}" height="{{ theme.logo_height }}">{% else %}{{ brand|two_tone }}{% endif %}</a>
+ <nav aria-label="{{ t.nav_footer }}">{% for item in menu.footer %}{% include "academy/_link.html" %}{% endfor %}{% block motion %}{% endblock %}{% if measure %}<button type="button" class="ask-open" hidden>{{ t.consent_change }}</button>{% endif %}</nav></div></footer>
+<script src="{% static 'js/site.js' %}" data-text-copy="{{ t.copy }}" data-text-copied="{{ t.copied }}" data-text-failed="{{ t.copy_failed }}" defer></script>
+{% if measure %}{% include "academy/_measure.html" %}{% endif %}{% block scripts %}{% endblock %}
+</body></html>

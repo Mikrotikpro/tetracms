@@ -1,0 +1,1 @@
+{% if not product %}{% if t.service_free or phone %}<p class="lfreecall">{{ t.service_free }}{% if phone %} <span>{{ t.service_call }}: <a href="tel:{{ phone.0 }}" dir="ltr">{{ phone.1 }}</a></span>{% endif %}</p>{% endif %}{% endif %}

@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/services.js' %}" defer></script>{% endblock %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}<p class="ui-lead">تا این خانه‌ها خالی است، سایت با هیچ شرکت دیگری حرف نمی‌زند. این‌جا فقط شناسه نوشته می‌شود، نه تکه‌کد.</p>
+{% if form.errors %}<div class="ui-note is-bad" role="alert" tabindex="-1" data-focus><p><b>ذخیره نشد.</b> دلیلش زیر همان خانه نوشته شده است.</p></div>{% endif %}
+{% for text in warnings %}<div class="ui-note is-wait"><p>{{ text }}</p></div>{% endfor %}
+<form method="post">{% csrf_token %}
+<section class="ui-card"><h2>تأیید مالکیت سایت</h2><p>وقتی سایت را در ابزار مدیران یک موتور جست‌وجو ثبت می‌کنید، یک کد می‌دهد. از تگی که نشان می‌دهد فقط مقدار <bdi dir="ltr">content</bdi> را بنویسید. اگر با رکورد دامنه تأیید کرده‌اید، خالی بگذارید.</p>
+{% include "panel/services_field.html" with field=form.google_code help="از Google Search Console، روش HTML tag" %}
+{% include "panel/services_field.html" with field=form.bing_code help="از Bing Webmaster Tools. می‌شود آن‌جا سایت را مستقیم از سرچ کنسول هم آورد؛ آن وقت کد لازم نیست." %}
+{% include "panel/services_field.html" with field=form.yandex_code help="از Yandex Webmaster" %}</section>
+<section class="ui-card"><div class="ui-head"><h2>آمار بازدید</h2><span class="ui-badge {% if on %}is-ok{% endif %}">{% if on %}روشن، با اجازهٔ بازدیدکننده{% else %}خاموش{% endif %}</span></div>
+<p>با نوشتن یکی از این شناسه‌ها، پایین سایت از بازدیدکننده اجازه گرفته می‌شود و ابزار فقط بعد از «قبول» باز می‌شود. برای کسی که وارد حساب شده، و بیرون از صفحه‌های عمومی، هیچ‌وقت باز نمی‌شود. توضیحش خودکار به صفحهٔ حریم خصوصی اضافه می‌شود.</p>
+{% include "panel/services_field.html" with field=form.ga4_id short=True help="برای بیشتر سایت‌ها همین کافی است." %}
+{% include "panel/services_field.html" with field=form.clarity_id short=True help="ضبط حرکت‌ها در صفحه‌های عمومی. آن را داخل Tag Manager دوباره نگذارید." %}
+{% include "panel/services_field.html" with field=form.gtm_id short=True help="فقط اگر واقعاً لازم دارید. با آن، شناسهٔ Google Analytics بالا به کار نمی‌آید و باید داخل Tag Manager باشد. تگ‌های Custom HTML و تگ شرکت‌های دیگر کار نمی‌کنند؛ خود سایت آن‌ها را می‌بندد. هر کس اجازهٔ انتشار در آن حساب گوگل را دارد، روی سایت شما اثر می‌گذارد." %}
+{% if both %}<div class="ui-note is-wait"><p>هر دو شناسه نوشته شده است. فقط Tag Manager باز می‌شود تا بازدیدها دو بار شمرده نشوند.</p></div>{% endif %}</section>
+<section class="ui-card"><h2>هوش مصنوعی</h2><p>دستیارهایی مثل ChatGPT و Claude می‌توانند سایت را بخوانند و در جواب‌هایشان معرفی کنند. خلاصهٔ سایت برای آن‌ها در <a href="{% url 'llms' %}"><bdi dir="ltr">/llms.txt</bdi></a> است و خودش به‌روز می‌شود.</p>
+<fieldset class="ui-group"><legend>مدل‌ها از نوشته‌های عمومی سایت یاد بگیرند؟</legend>{% for choice in form.training %}<label class="ui-check">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</fieldset>
+<p class="ui-help" id="{{ form.training.auto_id }}_text">این فقط یک درخواست در <bdi dir="ltr">robots.txt</bdi> است و شرکت‌ها مجبور به رعایتش نیستند. جست‌وجو و جواب دادن از روی سایت در هر حال آزاد می‌ماند.</p>
+<label class="ui-check is-switch">{{ form.indexnow }}<span>{{ form.indexnow.label }}<small id="{{ form.indexnow.auto_id }}_text">با هر انتشار، تغییر یا حذف، آدرس صفحه به بینگ، یاندکس و چند موتور دیگر فرستاده می‌شود. گوگل در این کار نیست.</small></span></label>
+{% if key_address %}<p class="ui-help">فایل کلید: <a href="{{ key_address }}"><bdi dir="ltr">{{ key_address }}</bdi></a></p>{% endif %}</section>
+<section class="ui-card"><h2>تأیید با رمز</h2>{% include "panel/services_field.html" with field=form.password short=True help="فقط برای عوض کردن کدها و شناسه‌ها لازم است." %}</section>
+<div class="ui-acts"><button class="ui-btn is-main">ذخیره</button></div></form>
+{% if can_send %}<section class="ui-card"><h2>فرستادن همهٔ صفحه‌ها</h2><p>یک بار، بعد از روشن کردن. از آن به بعد خودکار است.</p><form method="post" action="{% url 'admin:reach_send' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn" data-wait="در حال فرستادن…">فرستادن آدرس همهٔ صفحه‌ها</button></form></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "admin/change_list.html" %}
+{% block title %}{{ panel_item.title|default:title }} | {{ site_title }}{% endblock %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" %}{% endblock %}
+{% block content_title %}<h1>{{ panel_item.title|default:title }}</h1>{% endblock %}
+{% block result_list %}{% if cl.result_count %}{{ block.super }}{% elif cl.params or cl.query %}<div class="ui-empty"><h2>چیزی پیدا نشد</h2><p>{% if cl.query %}با «{{ cl.query }}» چیزی این‌جا نیست. کلمهٔ کوتاه‌تری را امتحان کنید.{% else %}با این انتخاب‌ها چیزی این‌جا نیست.{% endif %}</p><a class="ui-btn" href="?">دیدن همه</a></div>{% else %}<div class="ui-empty"><h2>هنوز چیزی این‌جا نیست</h2><p>{% if has_add_permission %}با دکمهٔ «افزودن» اولی را بسازید.{% else %}هر وقت چیزی ثبت شود، این‌جا می‌آید.{% endif %}</p></div>{% endif %}{% endblock %}
+{% block pagination %}{% if cl.result_count %}{{ block.super }}{% endif %}{% endblock %}

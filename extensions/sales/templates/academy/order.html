@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load fa look %}
+{% block title %}{{ t.order_title }} | {{ brand }}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}<div class="w block">
+{% if order.is_refunded %}<div class="form"><h1>{{ t.order_refunded_heading }}</h1><p>{{ t.order_refunded|put:order.course.title }}</p><p>{{ t.order_amount }} {{ order.refund.amount|toman }} {{ t.currency }}</p><a class="btn" href="{% url 'account' %}">{{ t.order_account }}</a></div>
+{% elif order.status == "paid" %}<div class="form"><h1>{{ t.order_paid_heading }}</h1><p>{{ t.order_paid|put:order.course.title }}</p><a class="btn" href="{% url 'learn' order.course.slug %}">{{ t.order_first_lesson }}</a></div>
+{% elif order.status == "review" %}<div class="form"><h1>{{ t.order_review_heading }}</h1><p>{{ t.order_review|put:order.course.title }}</p><p>{{ t.order_amount }} {{ order.amount|toman }} {{ t.currency }}<br>{{ t.order_tracking }} <bdi>{{ order.tracking }}</bdi></p><p>{{ t.order_slow }} <a class="lnk" href="{{ site.support_url }}" rel="noopener">{{ t.order_message }}</a></p><a class="btn" href="{% url 'account' %}">{{ t.order_account }}</a></div>
+{% else %}<h1 class="ph1">{{ t.order_heading }}</h1>
+{% if order.status == "rejected" %}<p class="alert"><b>{{ t.order_rejected }}</b> {{ order.reject_reason }}</p>{% endif %}
+<div class="pay"><section>
+ <div class="bank"><small>{{ site.card_bank|default:t.order_bank }}</small><b dir="ltr" id="cardno">{{ site.card_number|card }}</b><span>{{ site.card_owner }}</span><button type="button" data-copy="{{ site.card_number }}">{{ t.order_copy_card }}</button></div>
+ <p class="total">{{ t.order_total }} <b>{{ order.amount|toman }} {{ t.currency }}</b>{% if order.coupon %} <small>{{ t.order_with_code|put:order.coupon.code }}</small>{% endif %} <button type="button" class="mini" data-copy="{{ order.rial }}">{{ t.order_copy_rial }}</button></p>
+ {% if site.card_note %}<p>{{ site.card_note }}</p>{% endif %}
+ <form method="post" class="coupon">{% csrf_token %}<input type="hidden" name="coupon" value="1"><label for="id_code">{{ t.order_coupon }}</label><div>{{ coupon_form.code }}<button class="mini">{{ t.order_apply }}</button></div>{{ coupon_form.code.errors }}</form>
+</section>
+<form class="form" method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="amount" value="{{ order.amount|stringformat:'d' }}"><h2>{{ t.order_receipt }}</h2>{{ form.non_field_errors }}
+{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}<button class="btn">{{ t.order_send }}</button></form></div>{% endif %}
+</div>{% endblock %}

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The host command of the operator:  ./cms confirm | status | back | show-backup-key | notice
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+unset COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_PROFILES COMPOSE_ENV_FILES
+exec docker compose exec operator python -m cms_operator.cli "$@"

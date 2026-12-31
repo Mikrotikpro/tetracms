@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% block content_title %}<h1>خاموش کردن ورود دومرحله‌ای</h1>{% endblock %}
+{% block breadcrumbs %}{% url 'admin:academy_user_change' person.pk as address %}{% include "admin/_crumbs.html" with object_url=address object_name=person.full_name last="خاموش کردن ورود دومرحله‌ای" %}{% endblock %}
+{% block content %}<section class="ui-card"><p>ورود دومرحله‌ای <b>{{ person.full_name }}</b> (<span class="ui-ltr">{{ person.email }}</span>) خاموش می‌شود، کدهای اضطراری‌اش از کار می‌افتند و از همهٔ دستگاه‌ها بیرون می‌آید. تا وقتی دوباره روشنش کند، فقط رمز او از پنل محافظت می‌کند. اول مطمئن شوید که خودش این را خواسته است.</p>
+<form method="post">{% csrf_token %}<div class="ui-field is-short"><label for="id_password">رمز حساب خودتان</label>
+<input id="id_password" name="password" type="password" dir="ltr" autocomplete="current-password" required{% if problem %} autofocus aria-invalid="true" aria-describedby="password_error"{% endif %}>{% if problem %}<p class="ui-error" id="password_error" role="alert">{{ problem }}</p>{% endif %}</div>
+<div class="ui-acts"><button class="ui-btn is-danger">خاموش کردن</button><a class="ui-btn is-quiet" href="{{ address }}">انصراف</a></div></form></section>{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "setup/base.html" %}{% block body %}
+<p class="step">گام {{ number }} از {{ total }}</p><progress max="{{ total }}" value="{{ number }}" aria-hidden="true"></progress>
+<h1>{{ title }}</h1>
+{% if name == "checks" %}
+<ul class="checks">{% for state, text in checks %}<li class="{{ state }}">{{ text }}</li>{% endfor %}</ul>
+{% if blocked %}<p class="note bad">تا این مشکل‌ها رفع نشوند ادامه ممکن نیست. بعد از رفع، صفحه را دوباره باز کنید.</p>{% endif %}
+<form method="post">{% csrf_token %}<div class="actions"><button{% if blocked %} disabled{% endif %}>ادامه</button></div></form>
+{% elif name == "summary" %}
+<dl>{% for label, value in rows %}<dt>{{ label }}</dt><dd><bdi>{{ value }}</bdi></dd>{% endfor %}</dl>
+<form method="post" action="{% url 'setup_finish' %}">{% csrf_token %}<div class="actions"><a href="{% url 'setup_step' back %}">بازگشت</a><button>نصب را تمام کن</button></div></form>
+{% else %}
+{% if name == "messages" %}<p>هر دو را می‌شود خالی گذاشت و بعداً از پنل تنظیم کرد. بدون پیامک، بازیابی رمز با پیامک خاموش است.</p>{% endif %}
+{% if name == "backup" %}<p>هر شب از پایگاه داده، عکس‌ها و تنظیمات بکاپ گرفته و با یک بازیابی آزمایشی بررسی می‌شود. یک بکاپ هم پایان نصب گرفته می‌شود. پوشهٔ <bdi dir="ltr">backups/</bdi> را مرتب به جای دیگری ببرید.</p>{% endif %}
+{% if name == "domain" %}<p>گواهی HTTPS را سرور خودکار می‌گیرد.</p>{% if resolved %}<p class="note">نشانی این دامنه الان: <bdi dir="ltr">{{ resolved }}</bdi></p>{% endif %}{% endif %}
+<form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}{% if field.widget_type == "checkbox" %}<label>{{ field }} {{ field.label }}</label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+{% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}{{ field.errors }}{% endfor %}
+<div class="actions"><a href="{% url 'setup_step' back %}">بازگشت</a><button>ادامه</button></div></form>
+{% endif %}
+{% endblock %}

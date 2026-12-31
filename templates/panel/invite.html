@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}دعوت همکار | {{ brand }}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}<div class="intro"><div class="w"><h1>دعوت همکار</h1></div></div>
+<div class="w block">
+{% if done %}<p role="status">حساب شما ساخته شد. با ایمیل <bdi dir="ltr">{{ invitation.email }}</bdi> و رمزی که گذاشتید وارد شوید.</p><p><a class="btn" href="{{ login }}">ورود به پنل</a></p>
+{% elif form %}<p>{{ invitation.full_name }} گرامی، برای حساب <bdi dir="ltr">{{ invitation.email }}</bdi> رمز بگذارید.</p>
+{% if busy %}<p role="alert">تعداد تلاش‌ها زیاد شد. یک ربع دیگر دوباره امتحان کنید.</p>{% endif %}
+<form class="form" method="post" novalidate>{% csrf_token %}
+{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+<button class="btn">ساختن حساب</button></form>
+{% else %}<p role="alert">{{ gone }}</p>{% endif %}
+</div>{% endblock %}

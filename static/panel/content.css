@@ -1,0 +1,3 @@
+.content-picture{display:block;max-width:min(100%,520px);height:auto;border-radius:10px;border:1px solid var(--ui-line);background:var(--ui-sunken);margin:0 0 16px}
+.content-chosen{margin-top:16px}
+.content-below{clear:both}

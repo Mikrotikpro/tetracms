@@ -1,0 +1,2 @@
+{% extends "registration/_form.html" %}{% load look %}{% block title %}{{ t.code_title }} | {{ brand }}{% endblock %}{% block heading %}{{ t.code_heading }}{% endblock %}{% block before %}<p>{{ t.code_intro|put_ltr:mobile }}</p>{% endblock %}{% block button %}{{ t.code_button }}{% endblock %}
+{% block after %}<p class="foot">{{ t.code_missing }} <a href="{% url 'recover' %}">{{ t.code_again }}</a></p>{% endblock %}

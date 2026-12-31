@@ -1,0 +1,1 @@
+<div class="ui-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<p class="ui-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}{% if field.errors %}<div id="{{ field.auto_id }}_error">{% for error in field.errors %}<p class="ui-error">{{ error }}</p>{% endfor %}</div>{% endif %}</div>

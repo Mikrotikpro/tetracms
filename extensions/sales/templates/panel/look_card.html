@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content_title %}<h1>کارت بانکی</h1>{% endblock %}
+{% block content %}<p class="ui-lead">خریدارها پول را به این کارت واریز می‌کنند. تغییرش همان لحظه در صفحهٔ پرداخت دیده می‌شود و در گزارش کارها می‌ماند.</p>
+{% include "panel/_look_errors.html" %}
+{% if not is_set %}<div class="ui-note is-wait"><p>هنوز کارتی ثبت نشده و خرید بسته است.</p></div>{% endif %}
+<form method="post">{% csrf_token %}<section class="ui-card"><h2>کارت برای واریز</h2>
+{% for field in form %}{% if field.name == "password" %}</section><section class="ui-card"><h2>تأیید با رمز</h2>{% endif %}{% include "panel/_look_field.html" %}{% endfor %}</section>
+<div class="ui-save"><button class="ui-btn is-main">ذخیرهٔ کارت</button></div></form>{% endblock %}

@@ -1,0 +1,1 @@
+{% if request.site_closed and request.resolver_match.url_name != "services_maintenance" %}<div class="ui-note is-wait"><p><b>سایت بسته است.</b> بازدیدکننده‌ها و دانشجوها آن را نمی‌بینند.{% if user.is_superuser %} <a href="{% url 'admin:services_maintenance' %}">باز کردن سایت</a>{% endif %}</p></div>{% endif %}

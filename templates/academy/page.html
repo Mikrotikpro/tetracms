@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}{{ item.meta_title }} | {{ brand }}{% endblock %}{% block description %}{{ item.meta_description }}{% endblock %}
+{% block robots %}{% if item.noindex or not item.is_published %}<meta name="robots" content="noindex">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_title %}{{ item.meta_title }}{% endblock %}{% block og_description %}{{ item.meta_description }}{% endblock %}
+{% block head %}{{ ld }}{% if item.blocks %}{% load static %}<link rel="stylesheet" href="{% static 'css/blocks.css' %}">{% endif %}{% endblock %}
+{% block content %}<article class="w block read">{% if not item.is_published %}<p class="alert">{{ t.article_draft }}</p>{% endif %}<h1>{{ item.title }}</h1><div class="body">{{ body|default:item.body|safe }}{% if measuring %}{% include "academy/_measure_privacy.html" %}{% endif %}</div></article>{% endblock %}

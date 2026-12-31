@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} | {{ course.title }}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}<div class="w block lesson"><div>
+ {% if token %}<video controls playsinline preload="metadata" controlslist="nodownload" src="{% url 'lesson_video' lesson.pk %}?t={{ token|urlencode }}"></video>{% else %}<div class="novid"><p>{{ t.lesson_no_video }}</p></div>{% endif %}
+ <h1>{{ lesson.title }}</h1><p>{{ course.title }}، {{ lesson.section.title }}</p>
+ {% if lesson.notes %}<div class="notes">{{ lesson.notes }}</div>{% endif %}
+ {% if owned %}<div class="step-nav">{% if previous %}<a class="lnk" href="{{ previous.get_absolute_url }}">{{ t.lesson_previous }}</a>{% else %}<span></span>{% endif %}{% if following %}<a class="btn" href="{{ following.get_absolute_url }}">{{ t.lesson_next }}</a>{% endif %}</div>
+ {% else %}<div class="step-nav"><a class="btn" href="{{ course.get_absolute_url }}">{{ t.lesson_course }}</a></div>{% endif %}
+</div><nav class="toc" aria-label="{{ t.lesson_list }}">{% regroup lessons by section as groups %}{% for group in groups %}<h2>{{ group.grouper.title }}</h2>{% for item in group.list %}{% if owned or item.is_free %}<a href="{{ item.get_absolute_url }}"{% if item == lesson %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endif %}{% endfor %}{% endfor %}</nav></div>{% endblock %}

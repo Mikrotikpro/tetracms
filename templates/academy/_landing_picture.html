@@ -1,0 +1,1 @@
+{% if layout.image %}<img class="lshot" src="{{ layout.image.url }}" alt="{{ layout.image_alt }}" width="{{ layout.image_width }}" height="{{ layout.image_height }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% elif layout.art_template %}{% include layout.art_template %}{% endif %}

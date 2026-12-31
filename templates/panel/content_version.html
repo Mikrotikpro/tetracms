@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}{% load fa %}
+{% block breadcrumbs %}{% if row.deleted %}{% include "admin/_crumbs.html" with last=title %}{% else %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">خانهٔ پنل</a>{% if back %} &rsaquo; <a href="{{ back }}">نسخه‌های قبلی</a>{% endif %} &rsaquo; {{ title }}</div>{% endif %}{% endblock %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}
+{% if problems or form %}<div class="ui-note is-bad" role="alert"><p><b>هنوز برنگشت.</b> {% if form %}جای خالی پایین را پر کنید و دوباره بزنید.{% endif %}</p>{% for text in problems %}<p>{{ text }}</p>{% endfor %}</div>{% endif %}
+<section class="ui-card"><div class="ui-head"><h2>{{ kind }}: {{ row.title }}</h2><span class="ui-badge{% if not row.deleted %} is-info{% endif %}">{% if row.deleted %}در سطل بازیافت{% else %}فقط برای دیدن{% endif %}</span></div>
+{% if fields %}<dl class="ui-facts"><dt>{% if row.deleted %}زمان حذف{% else %}زمان{% endif %}</dt><dd>{{ row.created_at|jalali }}، ساعت {{ row.created_at|time:"H:i:s"|fa }}</dd>
+<dt>{% if row.deleted %}چه کسی حذف کرد{% else %}نویسنده{% endif %}</dt><dd>{{ who }}</dd>
+<dt>عنوان</dt><dd>{{ fields.title }}</dd><dt>آدرس صفحه</dt><dd><span class="ui-ltr">{{ address }}</span></dd>
+{% if category %}<dt>دسته</dt><dd>{{ category }}</dd>{% endif %}
+{% if fields.seo_title %}<dt>عنوان در گوگل</dt><dd>{{ fields.seo_title }}</dd>{% endif %}
+{% if fields.seo_description %}<dt>توضیح در گوگل</dt><dd>{{ fields.seo_description }}</dd>{% endif %}
+{% if item %}<dt>فرقش با امروز</dt><dd>{{ different|default:"فرقی ندارد" }}</dd>{% endif %}
+{% if row.extra.old %}<dt>آدرس‌های قدیمی</dt><dd>{% for slug in row.extra.old %}<span class="ui-ltr">/{{ slug }}/</span>{% if not forloop.last %}، {% endif %}{% endfor %}</dd>{% endif %}</dl>
+{% if sample %}<h3>شروع متن</h3><div class="ui-sample"><p>{{ sample }}</p></div>{% endif %}
+<p><a class="ui-btn" href="{% url 'admin:content_look' row.pk %}" target="_blank" rel="noopener">دیدن کامل، همان‌طور که در سایت بود</a></p>
+{% if may_restore and item or may_restore and row.deleted %}<form method="post" action="{% url 'admin:content_restore' row.pk %}">{% csrf_token %}
+{% for field in form %}<div class="ui-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="ui-error" id="{{ field.id_for_label }}_error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+<div class="ui-acts"><button class="ui-btn is-main">{% if row.deleted %}برگرداندن از سطل{% else %}برگرداندن این نسخه{% endif %}</button>{% if back %}<a class="ui-btn is-quiet" href="{{ back }}">بستن</a>{% endif %}</div></form>
+<p class="ui-help">{% if row.deleted %}به شکل پیش‌نویس برمی‌گردد. تا منتشرش نکنید، در سایت دیده نمی‌شود.{% else %}نسخهٔ فعلی هم می‌ماند و هر وقت بخواهید برمی‌گردد. انتشار{{ stays }} همان می‌ماند که الان هست.{% endif %}</p>
+{% elif not row.deleted and not item %}<p>این مورد حذف شده است. اول آن را از سطل بازیافت برگردانید.</p>{% endif %}
+{% else %}<p>این نسخه خواندنی نیست و نمی‌شود آن را برگرداند.</p>{% endif %}</section>
+{% if may_purge %}{% include "panel/content_purge.html" with versions=older old=row.extra.old menu=row.extra.menu|length %}{% endif %}
+{% endblock %}

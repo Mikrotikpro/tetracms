@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load fa look %}
+{% block title %}{{ t.account_title }} | {{ brand }}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}<div class="intro"><div class="w"><h1>{{ t.account_hello|put:user.full_name }}</h1></div></div>
+<div class="w block">{% for section in sections %}{% include section.template with data=section.data %}
+{% endfor %}<br><p>{{ t.account_mobile }} <bdi dir="ltr">{{ user.mobile|default:t.account_no_mobile }}</bdi> <a class="lnk" href="{% url 'change_mobile' %}">{{ t.account_change }}</a></p><br><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn">{{ t.account_logout }}</button></form></div>{% endblock %}

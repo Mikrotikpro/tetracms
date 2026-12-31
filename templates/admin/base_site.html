@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}{% load static %}
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/panel.css' %}">{% endblock %}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/ui.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/labels.js' %}" defer></script>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header }}</a></div>{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}{% endblock %}
+{% block usertools %}{% if panel_nav %}<details class="ui-menu"><summary>منو</summary><div>{% include "admin/_nav.html" %}
+<div class="ui-acts"><a class="ui-btn" href="{% url 'home' %}">دیدن سایت</a>{% include "admin/color_theme_toggle.html" %}<form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="ui-btn">خروج</button></form></div></div></details>{% endif %}{{ block.super }}{% endblock %}
+{% block welcome-msg %}<strong>{% firstof user.full_name user.get_username %}</strong>{% endblock %}
+{% block userlinks %}<a href="{% url 'home' %}">دیدن سایت</a><form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">خروج</button></form>{% include "admin/color_theme_toggle.html" %}{% endblock %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" with last=title %}{% endblock %}
+{% block messages %}{% include "panel/services_closed.html" %}{{ block.super }}{% endblock %}
+{% block nav-sidebar %}{% if panel_nav %}<aside class="ui-side">{% include "admin/_nav.html" %}</aside>{% endif %}{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}{% load fa %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" with last=title %}{% endblock %}
+{% block content_title %}<h1>انتقال به سطل بازیافت</h1>{% endblock %}
+{% block content %}<p class="ui-lead">این {{ rows|length|fa }} مورد از سایت، فهرست‌ها و منوها برداشته می‌شوند و در سطل بازیافت می‌مانند. برای این‌که آدرس یکی به صفحهٔ دیگری برود، آن را از فرم خودش حذف کنید.</p>
+<ul class="ui-links">{% for row in rows %}<li>{{ row.item }}{% if row.linking %} <span class="ui-badge is-wait">{{ row.linking|fa }} نوشتهٔ دیگر به آن لینک داده</span>{% endif %}</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<input type="hidden" name="post" value="yes"><input type="hidden" name="action" value="delete_selected">
+{% for row in rows %}<input type="hidden" name="_selected_action" value="{{ row.item.pk }}">{% endfor %}
+<div class="ui-acts"><button class="ui-btn is-danger">انتقال به سطل بازیافت</button><a class="ui-btn" href="{% url 'admin:academy_'|add:opts.model_name|add:'_changelist' %}">نگه داشتن</a></div></form>{% endblock %}

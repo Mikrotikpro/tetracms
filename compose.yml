@@ -1,0 +1,184 @@
+# tetracms on a server of its own. Caddy holds the certificate and is the only door (ports 80 and 443). Guide: docs/GUIDE.fa.md
+name: tetracms
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "5"}}
+
+x-site: &site
+  <<: *common
+  image: tetracms-web
+  env_file: .env
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  depends_on: {db: {condition: service_healthy}}
+
+services:
+  db:
+    <<: *common
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?}
+      APP_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - db_data:/var/lib/postgresql
+      - ./deploy/db-init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tetracms"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    <<: *site
+    build: {context: ., target: site}
+    environment:
+      DB_OWNER_PASSWORD: ""  # the site never sees the database owner
+      OPERATOR_DB_PASSWORD: ""  # nor the role that may create and rename databases
+      STATE_ROOT: /data/state
+      BACKUP_ROOT: /data/backups
+      REQUEST_ROOT: /data/requests
+      EXTENSIONS_ROOT: /data/packages
+    volumes:
+      - packages:/data/packages:ro  # code of extensions: the site only reads it
+      - media:/data/media
+      - receipts:/data/receipts
+      - ./videos:/data/videos:ro
+      - ./videos/uploads:/data/videos/uploads
+      - ./backups/panel:/data/backups:ro
+      - requests:/data/requests
+      - state:/data/state:ro
+    networks: [data, inside]
+    healthcheck:
+      test: ["CMD", "python", "deploy/health.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  nginx:
+    <<: *common
+    build: {context: ., target: nginx}
+    image: tetracms-nginx
+    volumes:
+      - media:/srv/media:ro
+      - ./videos:/srv/videos:ro
+    networks: [inside, front]
+    depends_on: [web]
+
+  caddy:
+    <<: *common
+    image: caddy:2
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      UPSTREAM: ${UPSTREAM:-nginx:80}  # the setup wizard, only while install.sh runs it
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [front]
+    depends_on: [nginx]
+
+  # The few jobs the site must not be able to do itself: backup, restore, the way back. Same image, other command.
+  operator:
+    <<: *site
+    command: ["python", "-m", "cms_operator"]
+    environment:
+      DB_OWNER_PASSWORD: ""
+      DB_USER: cms_operator
+      DB_PASSWORD: ${OPERATOR_DB_PASSWORD:?}
+      OPERATOR_DB_PASSWORD: ""
+      SITE_DB_USER: ${DB_USER:-tetracms}
+      REQUEST_ROOT: /data/requests
+      STATE_ROOT: /data/state
+      PRIVATE_ROOT: /data/private
+      BACKUP_ROOT: /data/backups
+      BACKUP_LOCK: /data/locks/backup.lock
+      TZ: ${TZ:-Asia/Tehran}
+    stop_grace_period: 15m
+    volumes:
+      - media:/data/media
+      - receipts:/data/receipts
+      - ./videos:/data/videos
+      - requests:/data/requests
+      - state:/data/state
+      - operator_private:/data/private
+      - ./backups/panel:/data/backups
+      - ./locks:/data/locks:ro
+    networks: [data, inside]
+
+  # The terminal door for extensions, started by hand only:  docker compose run --rm packages list
+  packages:
+    <<: *site
+    profiles: [tools]
+    restart: "no"
+    entrypoint: ["python", "manage.py", "extension"]
+    environment:
+      DB_OWNER_PASSWORD: ""
+      OPERATOR_DB_PASSWORD: ""
+      EXTENSIONS_ROOT: /data/packages
+    volumes:
+      - packages:/data/packages
+      - ./incoming:/incoming:ro
+    networks: [data]
+
+  # The web wizard of a new install (cms_core/setup), started by install.sh and removed when it is done. It has no way to Docker:
+  # what the host must change it leaves in ./setup. Reachable on the server's own 127.0.0.1 (SSH tunnel) or through Caddy over HTTPS.
+  setup:
+    <<: *site
+    profiles: [setup]
+    restart: "no"
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "1", "--worker-tmp-dir", "/dev/shm", "--no-control-socket"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.setup_settings
+      DB_OWNER_PASSWORD: ""
+      OPERATOR_DB_PASSWORD: ""
+      CMS_SETUP_CODE: ${SETUP_CODE:-}
+      CMS_SETUP_HTTPS: ${SETUP_HTTPS:-}
+      CMS_SETUP_DIR: /data/setup
+    ports: ["127.0.0.1:${SETUP_PORT:-8080}:8000"]
+    volumes:
+      - ./setup:/data/setup
+    networks: [data, front]
+
+  # Every night at 03:30: database, pictures, receipts and .env, with a real test restore.
+  backup:
+    <<: *common
+    image: postgres:18
+    entrypoint: ["bash", "/backup.sh", "loop"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${DB_OWNER_PASSWORD:?}
+      APP_PASSWORD: ${DB_PASSWORD:?}
+      TZ: ${TZ:-Asia/Tehran}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ./.env:/env:ro
+      - ./backups:/backups
+      - ./locks:/locks
+      - requests:/requests
+      - media:/data/media:ro
+      - receipts:/data/receipts:ro
+    networks: [data]
+    depends_on: {db: {condition: service_healthy}}
+
+networks:
+  data: {internal: true, ipam: {config: [{subnet: 172.31.200.0/24}]}}
+  inside: {ipam: {config: [{subnet: 172.31.201.0/24}]}}
+  front: {ipam: {config: [{subnet: 172.31.202.0/24}]}}
+
+volumes:
+  db_data: {}
+  media: {}
+  receipts: {}
+  requests: {}
+  state: {}
+  operator_private: {}
+  packages: {}
+  caddy_data: {}
+  caddy_config: {}

@@ -1,0 +1,5 @@
+{% load static %}<section id="ask" class="ask" aria-label="{{ t.consent_change }}" tabindex="-1" hidden><p>{{ t.consent_text }}{% if measure.privacy %} <a class="lnk" href="{{ measure.privacy }}">{{ t.consent_more }}</a>{% endif %}</p>
+<div><button type="button" value="yes">{{ t.consent_yes }}</button><button type="button" value="no">{{ t.consent_no }}</button></div></section>
+<script src="{% static 'js/consent.js' %}" data-answer="{{ measure.answer }}" defer></script>
+{% if measure.answer == "yes" %}<script src="{% static 'js/measure.js' %}" data-ga4="{{ measure.ga4 }}" data-gtm="{{ measure.gtm }}" data-clarity="{{ measure.clarity }}" data-events="{{ measure.events }}" defer></script>
+{% endif %}

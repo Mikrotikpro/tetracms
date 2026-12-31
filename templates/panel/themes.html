@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block content %}<p class="ui-lead">قالب، شکل صفحه‌های سایت است. محتوا، منوها، متن‌ها و آدرس‌ها با عوض شدن قالب عوض نمی‌شوند. صفحه‌های ورود، حساب و پرداخت همیشه ظاهر اصلی را دارند.</p>
+{% if current.package_error %}<div class="ui-note is-bad" role="alert"><p><b>قالب خطا داد و بازدیدکننده ظاهر اصلی را دید.</b> <span class="ui-ltr">{{ current.package_error }}</span></p></div>{% endif %}
+{% if unsigned_open %}<div class="ui-note is-wait"><p><b>نصب قالب بدون امضا روشن است</b> (<span class="ui-ltr">CMS_DEV_MODE</span> روی سرور). قالبی را که به سازنده‌اش اعتماد ندارید نصب نکنید.</p></div>{% endif %}
+<section class="ui-card"><h2>قالب‌ها</h2><ul class="ui-sort">{% for item in themes %}
+<li><span class="ui-what"><b>{{ item.label }}</b>{% if item.chosen %} <span class="ui-badge is-ok">فعال</span>{% endif %}</span><span class="ui-acts">
+<a class="ui-btn" href="{{ item.preview }}" target="_blank" rel="noopener">پیش‌نمایش<span class="visually-hidden"> {{ item.label }}</span></a>
+{% if may_change and not item.chosen %}<form method="post" action="{% url 'admin:look_themes_use' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ item.key }}"><button class="ui-btn">فعال کردن<span class="visually-hidden"> {{ item.label }}</span></button></form>{% endif %}</span>
+{% if superuser and item.installed and not item.chosen %}<details class="ui-confirm"><summary>حذف «{{ item.label }}»</summary><div><p>فایل‌های این قالب پاک می‌شوند. اگر دوباره بخواهیدش، باید دوباره نصبش کنید.</p>
+<form method="post" action="{% url 'admin:look_themes_delete' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ item.key }}"><div class="ui-field"><label for="password-{{ forloop.counter }}">رمز ورود شما</label><input id="password-{{ forloop.counter }}" type="password" name="password" dir="ltr" autocomplete="current-password" required></div><button class="ui-btn is-danger">حذف برای همیشه</button></form></div></details>{% endif %}</li>{% endfor %}</ul></section>
+{% if may_change and has_before %}<section class="ui-card"><h2>برگشت</h2><p>قالب قبلی: {{ before }}</p><form method="post" action="{% url 'admin:look_themes_use' %}">{% csrf_token %}<button class="ui-btn is-main" name="back" value="1">برگشت به قالب قبلی</button></form></section>{% endif %}
+{% if superuser %}<section class="ui-card"><h2>نصب قالب تازه</h2>{% if may_install %}
+<form method="post" action="{% url 'admin:look_themes_install' %}" enctype="multipart/form-data">{% csrf_token %}
+<div class="ui-field"><label for="package">فایل بستهٔ قالب، امضاشده (تا {{ max_mb }} مگابایت)</label><input id="package" type="file" name="package" accept=".zip,.tetrapkg,application/zip" required><p class="ui-help">قالب فقط HTML، CSS، عکس و فونت دارد. جاوااسکریپت و پایتون نمی‌تواند داشته باشد.</p></div>
+<div class="ui-field"><label for="install-password">رمز ورود شما</label><input id="install-password" type="password" name="password" dir="ltr" autocomplete="current-password" required></div>
+<button class="ui-btn is-main">نصب قالب</button></form>{% else %}<p>نصب قالب بسته است. برای نصب بستهٔ امضاشده، کلید عمومی باید در برنامه باشد (<span class="ui-ltr">tools/tetrakey.py</span>).</p>{% endif %}</section>{% endif %}{% endblock %}

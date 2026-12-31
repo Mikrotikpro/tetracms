@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ t.missing_title }} | {{ brand }}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}<div class="w block"><div class="form"><h1>{{ t.missing_heading }}</h1><p>{{ t.missing_text }}</p><a class="btn" href="{% url 'home' %}">{{ t.missing_home }}</a></div></div>{% endblock %}

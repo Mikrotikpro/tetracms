@@ -1,0 +1,2 @@
+{% extends "admin/change_form.html" %}
+{% block content %}{% if trail %}<nav class="ui-acts upload-trail" aria-label="راه برگشت">{% for label, item, url in trail %}<a class="ui-btn is-quiet" href="{{ url }}">{{ label }}: {% if label == "فصل" %}{{ item.title }}{% else %}{{ item }}{% endif %}</a>{% endfor %}</nav>{% endif %}{{ block.super }}{% endblock %}

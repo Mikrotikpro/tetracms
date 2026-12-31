@@ -1,0 +1,2 @@
+<div class="ui-field{% if short %} is-short{% endif %}"><label for="{{ field.auto_id }}">{{ field.label }}{% if stored %} <span class="ui-badge is-ok">ثبت شده</span>{% endif %}</label>
+{{ field }}<div id="{{ field.auto_id }}_text"><p class="ui-help">{{ help }}</p>{% if field.errors %}<p class="ui-error">{{ field.errors.0 }}</p>{% endif %}</div></div>

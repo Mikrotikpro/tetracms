@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load look %}
+{% block title %}{{ course.meta_title }} | {{ brand }}{% endblock %}
+{% block description %}{{ course.meta_description }}{% endblock %}
+{% block robots %}{% if course.noindex %}<meta name="robots" content="noindex">{% else %}{{ block.super }}{% endif %}{% endblock %}{% block og_title %}{{ course.meta_title }}{% endblock %}{% block og_description %}{{ course.meta_description }}{% endblock %}{% block og_image %}{% if course.image %}{{ site_url }}{{ course.image.url }}{% else %}{{ share_image }}{% endif %}{% endblock %}
+{% block head %}{{ ld }}{% endblock %}
+{% block content %}<div class="intro"><div class="w"><h1{% if course.is_featured %} class="alt"{% endif %}>{{ course.title }}</h1><p>{{ course.summary }}</p></div></div>
+<div class="w block course">
+ <div>
+  {% if course.description %}<h2>{{ t.course_about }}</h2><div class="body">{{ course.description|safe }}</div>{% endif %}
+  {% if audience %}<h2>{{ t.course_audience }}</h2><ul class="ticks">{% for line in audience %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  <h2>{{ t.course_syllabus }}</h2>
+  {% for section in course.sections.all %}<details class="sec"{% if forloop.first %} open{% endif %}><summary>{{ section.title }}</summary>{% if section.summary %}<p>{{ section.summary }}</p>{% endif %}
+   {% with lessons=section.lessons.all %}{% if lessons %}<ol>{% for lesson in lessons %}<li>{% if lesson.is_free or owned %}<a class="lnk" href="{{ lesson.get_absolute_url }}">{{ lesson.title }}</a>{% else %}<span>{{ lesson.title }}</span>{% endif %}<small>{% if lesson.is_free and not owned %}{{ t.course_free }}{% elif lesson.minutes %}{{ t.course_minutes|put:lesson.minutes }}{% endif %}</small></li>{% endfor %}</ol>{% endif %}{% endwith %}</details>{% endfor %}
+  {% if articles %}<h2>{{ t.course_articles }}</h2><ul class="ticks">{% for item in articles %}<li><a class="lnk" href="{{ item.get_absolute_url }}">{{ item.title }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if others %}<h2>{{ t.course_others }}</h2><ul class="ticks">{% for other in others %}<li><a class="lnk" href="{{ other.get_absolute_url }}">{{ other.title }}</a></li>{% endfor %}</ul>{% endif %}
+ </div>
+ <aside class="panel">
+  {% if owned %}<p>{{ t.course_owned }}</p><a class="btn" href="{% url 'learn' course.slug %}">{{ t.course_continue }}</a>
+  {% elif offer %}{% include offer %}{% else %}{% include "academy/_price.html" %}<p>{{ t.course_closed }}</p><a class="btn" href="{{ site.support_url }}" rel="noopener">{{ t.course_notify }}</a>
+  {% endif %}
+  <ul>{% if course.hours %}<li>{{ t.course_hours|put:course.hours }}</li>{% endif %}{% if course.lesson_count %}<li>{{ t.course_lessons|put:course.lesson_count }}</li>{% endif %}<li>{{ site.support_text }}</li></ul>
+  <p class="small">{{ t.course_unsure }} <a class="lnk" href="{{ site.support_url }}" rel="noopener">{{ t.course_ask }}</a></p>
+ </aside>
+</div>{% endblock %}

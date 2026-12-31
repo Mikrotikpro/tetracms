@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/upload.css' %}">{% endblock %}
+{% block content_title %}<h1>فایل‌های ویدیو</h1>{% endblock %}
+{% block content %}
+<p class="ui-lead">ویدیو را از فرم هر درس بفرستید. این‌جا می‌بینید چه فایل‌هایی روی سرور هست و هر کدام در کدام درس است.</p>
+{% if low %}<div class="ui-note is-wait"><p><b>جای خالی روی سرور کم است: {{ free }}.</b> وقتی کمتر از ۱۰ گیگابایت بماند، ویدیوی تازه پذیرفته نمی‌شود. ویدیوهای بی‌استفاده را پاک کنید.</p></div>{% endif %}
+<section class="ui-card"><h2>جا روی سرور</h2><dl class="ui-facts"><dt>آزاد</dt><dd>{{ free }}</dd><dt>ویدیوها</dt><dd>{{ count|fa }} فایل، {{ total }}</dd></dl></section>
+{% if unfinished %}<h2>نیمه‌تمام‌های شما</h2>
+{% for item in unfinished %}<div class="ui-file upload-gap"><div class="ui-head"><span class="ui-ltr">{{ item.name }}</span><span class="ui-badge is-wait">نیمه‌تمام</span></div>
+<progress class="ui-progress is-wait" max="100" value="{{ item.percent }}" aria-label="پیشرفت فرستادن ویدیو">{{ item.percent|fa }}٪</progress>
+<div class="ui-quiet">{{ item.percent|fa }}٪ از {{ item.size_text }}، آخرین بار {{ item.when }}. برای ادامه، همان فایل را در فرم درس دوباره انتخاب کنید. دو روز نگه داشته می‌شود.</div>
+<form class="ui-acts" method="post" action="{% url 'admin:uploads_unfinished_delete' item.key %}">{% csrf_token %}<button class="ui-btn is-remove">پاک کردن نیمه‌تمام</button></form></div>{% endfor %}{% endif %}
+{% if count %}<form class="ui-acts upload-search" method="get" role="search"><label class="visually-hidden" for="q">جست‌وجو در ویدیوها</label><input id="q" type="search" name="q" value="{{ query }}" placeholder="نام فایل یا درس">
+<label class="ui-check"><input type="checkbox" name="unused" value="1"{% if unused %} checked{% endif %}><span>فقط بی‌استفاده‌ها</span></label><button class="ui-btn">جست‌وجو</button></form>{% endif %}
+{% if page.object_list %}<div class="ui-scroll upload-list"><table class="ui-table"><thead><tr><th scope="col">فایل</th><th scope="col">اندازه</th><th scope="col">زمان</th><th scope="col">استفاده در</th><th scope="col"><span class="visually-hidden">کارها</span></th></tr></thead><tbody>
+{% for item in page %}<tr><th scope="row"><span class="ui-ltr">{{ item.name }}</span>{% if item.own and not item.lessons %}<br><small class="ui-quiet">نشانی برای فرم درس: <span class="ui-ltr">{{ item.path }}</span></small>{% endif %}</th><td data-label="اندازه" class="ui-num">{{ item.size_text }}</td><td data-label="زمان">{{ item.when }}</td>
+<td data-label="استفاده در">{% for lesson in item.lessons %}<a href="{% url lesson_page lesson.pk %}">{{ lesson.title }}</a>{% if not forloop.last %}، {% endif %}{% empty %}<span class="ui-badge">بی‌استفاده</span>{% endfor %}</td>
+<td class="ui-end">{% if item.lessons %}{% elif not item.own %}<span class="ui-quiet">با SFTP گذاشته شده؛ همان‌جا پاکش کنید</span>{% elif may_delete %}<details class="ui-confirm upload-confirm"><summary>حذف<span class="visually-hidden"> {{ item.name }}</span></summary><div><p>فایل «<span class="ui-ltr">{{ item.name }}</span>» پاک می‌شود و <b>دیگر برنمی‌گردد</b>. اگر همین الان در فرم درسی باز است، اول آن درس را ذخیره کنید.</p>
+<form method="post" class="ui-acts" action="{% url 'admin:uploads_delete' %}">{% csrf_token %}<input type="hidden" name="path" value="{{ item.path }}"><a class="ui-btn" href="{{ request.get_full_path }}">نگه داشتن</a><button class="ui-btn is-danger">حذف برای همیشه</button></form></div></details>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% if page.paginator.num_pages > 1 %}<nav class="ui-acts" aria-label="صفحه‌ها">{% if page.has_previous %}<a class="ui-btn" href="?p={{ page.previous_page_number }}&amp;q={{ query|urlencode }}{% if unused %}&amp;unused=1{% endif %}">تازه‌ترها</a>{% endif %}<span class="ui-quiet">صفحهٔ {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>{% if page.has_next %}<a class="ui-btn" href="?p={{ page.next_page_number }}&amp;q={{ query|urlencode }}{% if unused %}&amp;unused=1{% endif %}">قدیمی‌ترها</a>{% endif %}</nav>{% endif %}
+{% elif count %}<div class="ui-empty"><h2>چیزی پیدا نشد</h2>{% if query %}<p>برای «{{ query }}» فایلی نیست.</p>{% else %}<p>همهٔ ویدیوها در درسی استفاده شده‌اند.</p>{% endif %}<a class="ui-btn" href="{% url 'admin:uploads_list' %}">دیدن همهٔ فایل‌ها</a></div>
+{% else %}<div class="ui-empty"><h2>هنوز ویدیویی نیست</h2><p>فرم یک درس را باز کنید و ویدیویش را همان‌جا بفرستید.</p><a class="ui-btn is-main" href="{% url lessons_page %}">رفتن به درس‌ها</a></div>{% endif %}
+{% endblock %}

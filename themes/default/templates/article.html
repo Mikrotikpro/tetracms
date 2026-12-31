@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load fa %}
+{% block content %}<article class="wrap narrow">{% if not article.is_published %}<p class="alert">{{ t.article_draft }}</p>{% endif %}
+<p class="crumb"><a href="{% url 'blog' %}">{{ t.blog_crumb }}</a> / <a href="{{ article.category.url }}">{{ article.category.name }}</a></p>
+<h1>{{ article.title }}</h1><p class="by">{{ t.article_by }} {{ teacher }}، {{ t.article_updated }} {{ article.updated|jalali }}</p>
+{% if article.summary %}<p class="lead">{{ article.summary }}</p>{% endif %}
+{% if article.video %}{{ article.video }}{% elif article.image %}<img class="cover" src="{{ article.image.url }}" alt="{{ article.image.alt }}" width="{{ article.image.width }}" height="{{ article.image.height }}">{% endif %}
+<div class="body">{{ article.body }}</div>
+{% if tags %}<p>{% for tag in tags %}<a href="{{ tag.url }}">{{ tag.name }}</a> {% endfor %}</p>{% endif %}{{ extras }}
+{% if related %}<h2>{{ t.article_related }}</h2><ul>{% for other in related %}<li><a href="{{ other.url }}">{{ other.title }}</a></li>{% endfor %}</ul>{% endif %}</article>{% endblock %}

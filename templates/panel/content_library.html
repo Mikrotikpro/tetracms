@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}{% load fa %}
+{% block extrahead %}{{ block.super }}{{ media }}{% endblock %}
+{% block content_title %}<h1>کتابخانهٔ عکس</h1>{% endblock %}
+{% block content %}
+<p class="ui-lead">عکس‌های این‌جا را هنگام نوشتن مقاله، صفحه و دوره با دکمهٔ «کتابخانهٔ عکس» در نوار ویرایشگر انتخاب می‌کنید.</p>
+{% if may_add %}<form method="post" action="{% url 'admin:content_upload' %}" enctype="multipart/form-data" class="ui-card" data-upload-many>{% csrf_token %}
+<div class="ui-drop"><p>عکس‌ها را این‌جا بکشید، یا</p><input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple><label class="ui-btn" for="images">انتخاب عکس</label><p class="ui-help">JPG، PNG یا WebP، هر کدام تا ۵ مگابایت. عکس‌های بزرگ خودشان سبک می‌شوند.</p></div>
+<div data-chosen></div><p role="status"></p><div class="ui-acts"><button class="ui-btn is-main">افزودن به کتابخانه</button></div></form>{% endif %}
+{% if rows or query %}<form class="ui-field" role="search"><label for="q">جست‌وجو در توضیح عکس‌ها</label><div class="ui-acts"><input id="q" name="q" type="text" value="{{ query }}"><button class="ui-btn">جست‌وجو</button>{% if query %}<a class="ui-btn is-quiet" href="{% url 'admin:cms_libraryimage_changelist' %}">پاک کردن جست‌وجو</a>{% endif %}</div></form>{% endif %}
+{% if rows %}<ul class="ui-pics">{% for row in rows %}<li><a href="{% url 'admin:cms_libraryimage_change' row.pk %}"><img src="{{ row.image.url }}" alt="" loading="lazy"><b dir="auto">{{ row.name }}</b><small>{% if row.width %}{{ row.width|fa }} × {{ row.height|fa }}، {% endif %}{% if row.places %}در {{ row.places|fa }} جا{% else %}استفاده نشده{% endif %}</small></a></li>{% endfor %}</ul>{% include "panel/content_pages.html" %}
+{% elif query %}<div class="ui-empty"><h2>عکسی با «{{ query }}» پیدا نشد</h2><p>کلمهٔ کوتاه‌تری از توضیح عکس را بنویسید.</p></div>
+{% else %}<div class="ui-empty"><h2>هنوز عکسی نیست</h2><p>عکس‌هایی که این‌جا بگذارید، در مقاله‌ها و صفحه‌ها هم در دسترس‌اند.</p></div>{% endif %}
+{% endblock %}

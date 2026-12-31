@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}{% load fa %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" with last=title %}{% endblock %}
+{% block content_title %}<h1>لینک‌های خراب سایت</h1>{% endblock %}
+{% block content %}{% include "panel/content_tabs.html" %}
+{% if rows %}<p>این لینک‌ها در متن مقاله‌ها، صفحه‌ها و دوره‌های خودتان هستند. نوشته را باز کنید و آدرس لینک را درست کنید.</p>
+<div class="ui-scroll"><table class="ui-table"><thead><tr><th scope="col">لینک</th><th scope="col">در کدام نوشته</th><th scope="col">وضعیت</th><th scope="col"><span class="visually-hidden">کارها</span></th></tr></thead><tbody>
+{% for row in rows %}<tr><th scope="row"><span class="ui-ltr">{{ row.href }}</span></th><td data-label="در کدام نوشته">{{ row.kind }}: {{ row.item }}</td><td data-label="وضعیت"><span class="ui-badge {{ row.badge }}">{{ row.words }}</span>{% if row.where %} آدرس درست: <span class="ui-ltr">{{ row.where }}</span>{% endif %}</td>
+<td class="ui-end"><div class="ui-acts"><a class="ui-btn" href="{{ row.edit }}">ویرایش</a></div></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="ui-empty"><h2>لینک خرابی نیست</h2><p>همهٔ لینک‌هایی که در نوشته‌ها به صفحه‌های خود سایت داده‌اید، کار می‌کنند.</p></div>{% endif %}{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<div class="wrap"><h1>{{ heading }}</h1><nav class="chips" aria-label="{{ t.blog_categories }}"><a href="{% url 'blog' %}">{{ t.blog_all }}</a>{% for c in categories %}<a href="{{ c.url }}"{% if c.current %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}</nav>
+<ul class="cards">{% for item in items %}<li><a href="{{ item.url }}"><b>{{ item.title }}</b><small>{{ item.category.name }}</small><span>{{ item.summary }}</span></a></li>{% empty %}<li>{{ t.blog_empty }}</li>{% endfor %}</ul>
+<p class="steps">{% if page.previous %}<a href="{{ page.previous }}">{{ t.blog_previous }}</a>{% endif %} {% if page.next %}<a href="{{ page.next }}">{{ t.blog_next }}</a>{% endif %}</p></div>{% endblock %}
