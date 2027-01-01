@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}{% load static fa %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'panel/speed.js' %}" defer></script>{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">خانهٔ پنل</a> &rsaquo; تنظیمات &rsaquo; سرعت و کش</div>{% endblock %}
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+{% block content %}
+{% if not on %}<section class="ui-card"><h2>کش صفحه‌ها <span class="ui-badge">خاموش</span></h2><p>این امکان خاموش است. از <a href="{% url 'admin:extensions' %}">افزونه‌ها</a> روشنش کنید.</p></section>{% else %}
+<section class="ui-card"><h2>کش صفحه‌ها <span class="ui-badge is-ok">روشن</span></h2>
+<p>صفحه‌های عمومی برای بازدیدکننده‌ای که وارد حساب نشده، حدود یک دقیقه نگه داشته می‌شود. هر تغییر در پنل آن را تازه می‌کند و نوشتهٔ زمان‌بندی‌شده حداکثر یک دقیقه دیرتر دیده می‌شود. برای تغییرهایی که از بیرون پنل داده‌اید، دکمهٔ زیر را بزنید.</p>
+<form method="post" action="{% url 'admin:speed_clear' %}" class="ui-acts">{% csrf_token %}<button class="ui-btn is-main">پاک کردن کش</button></form></section>{% endif %}
+<section class="ui-card"><h2>پاک‌سازی</h2>
+<p>فقط چیزهایی که وقتشان تمام شده پاک می‌شود. کسی از حسابش بیرون نمی‌افتد.</p>
+<form method="post" action="{% url 'admin:speed_clean' %}" class="ui-acts">{% csrf_token %}<input type="hidden" name="what" value="sessions"><span>نشست‌های تمام‌شده: {{ sessions|fa }}</span><button class="ui-btn">پاک کردن نشست‌ها</button></form>
+{% if rows is not None %}<form method="post" action="{% url 'admin:speed_clean' %}" class="ui-acts">{% csrf_token %}<input type="hidden" name="what" value="rows"><span>ردیف‌های منقضی کش: {{ rows|fa }}</span><button class="ui-btn">پاک کردن ردیف‌ها</button></form>{% endif %}</section>
+<section class="ui-card"><h2>بررسی سرعت</h2>
+<ul>
+<li>فشرده‌سازی صفحه‌ها (کار وب‌سرور): <b data-check="compression" data-url="{% url 'home' %}">بررسی نشد</b></li>
+<li>نگه داشتن فایل‌های ثابت در مرورگر (کار وب‌سرور): <b data-check="static" data-url="{% static 'css/site.css' %}">بررسی نشد</b></li>
+<li>اسم فایل‌های ثابت با هر نسخه عوض می‌شود: <b>{% if fingerprints %}بله{% else %}خیر؛ سایت در حالت آزمایشی اجرا می‌شود{% endif %}</b></li>
+<li>عکس‌های بالای {{ limit|fa }} کیلوبایت: <b>{{ large|fa }} از {{ pictures|fa }}</b>{% if large %}؛ نسخهٔ سبک‌تر آن‌ها را بارگذاری کنید.{% endif %}</li>
+</ul>
+<p class="ui-help">دو مورد اول را همین مرورگر از خود سایت می‌پرسد.</p></section>
+{% endblock %}

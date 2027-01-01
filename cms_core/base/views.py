@@ -14,7 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_safe
 
-from cms_core import assistants, landing, reach, registry, state, themes
+from cms_core import assistants, landing, reach, registry, seo_assist, state, themes
 from cms_core.rights import may
 from cms_core.security import needs_code, password_problem, record
 
@@ -286,7 +286,7 @@ def article(request, slug):
     if item:
         site = state.current().site
         ld = seo.script(seo.article(item), seo.organization(site), seo.person(site),
-                        seo.breadcrumb(*seo.blog_crumbs(item.category), (item.title, item.get_absolute_url())))
+                        seo.breadcrumb(*seo.blog_crumbs(item.category), (item.title, item.get_absolute_url())), seo_assist.faq_ld(item))
         others = published_articles().exclude(pk=item.pk)
         related = registry.apply("article.related", list(others.filter(category=item.category)[:4]), item=item, others=others)
         return themes.render(request, "article", "academy/article.html", registry.apply("article.context", {"item": item, "ld": ld, "related": related[:4]}, item=item))

@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}{% load fa static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'panel/seo-assist.css' %}">{% endblock %}
+{% block breadcrumbs %}{% include "admin/_crumbs.html" %}{% endblock %}
+{% block content_title %}<h1>دستیار سئو و هوش مصنوعی</h1>{% endblock %}
+{% block content %}<p class="ui-lead">امتیازها راهنما هستند و جلوی ذخیره یا انتشار را نمی‌گیرند. هیچ امتیازی رتبه در گوگل یا نقل‌شدن در پاسخ دستیارها را تضمین نمی‌کند.</p>
+<div class="ui-card"><h2>آمادگی کل سایت برای جستجو و هوش مصنوعی</h2><ul class="assist-ready">
+{% for row in ready %}<li class="{% if row.ok %}ok{% elif row.ok is None %}ask{% else %}bad{% endif %}"><span class="ui-badge {% if row.ok %}is-ok{% elif row.ok is None %}is-wait{% else %}is-bad{% endif %}">{% if row.ok %}خوب{% elif row.ok is None %}تصمیم شما{% else %}نیاز به کار{% endif %}</span>
+<b>{{ row.title }}</b><span>{{ row.text }}</span>{% if row.url %} <a href="{{ row.url }}">{{ row.button }}</a>{% endif %}</li>{% endfor %}</ul></div>
+<h2>مقاله‌ها و صفحه‌ها، از ضعیف‌ترین</h2>
+{% if page.object_list %}<div class="ui-scroll"><table class="ui-table assist-table"><thead><tr><th scope="col">عنوان</th><th scope="col">امتیاز</th><th scope="col">مهم‌ترین مشکل</th></tr></thead><tbody>
+{% for row in page %}<tr><th scope="row"><a href="{{ row.edit }}">{{ row.title }}</a> <span class="ui-badge">{{ row.kind }}</span>{% if not row.published %} <span class="ui-badge">پیش‌نویس</span>{% endif %}</th>
+<td data-label="امتیاز"><span class="ui-badge {% if row.level == 'good' %}is-ok{% elif row.level == 'fair' %}is-wait{% else %}is-bad{% endif %}">{{ row.score|fa }} از ۱۰۰</span></td>
+<td data-label="مهم‌ترین مشکل">{{ row.problem|default:"مشکلی نیست" }}</td></tr>{% endfor %}</tbody></table></div>
+{% if page.paginator.num_pages > 1 %}<p class="paginator">{% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">قبلی</a> {% endif %}صفحهٔ {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}{% if page.has_next %} <a href="?p={{ page.next_page_number }}">بعدی</a>{% endif %}</p>{% endif %}
+{% else %}<div class="ui-empty"><h2>هنوز نوشته‌ای نیست</h2><p>بعد از نوشتن اولین مقاله یا صفحه، امتیازش اینجا دیده می‌شود.</p></div>{% endif %}{% endblock %}

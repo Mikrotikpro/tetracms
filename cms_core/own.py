@@ -6,7 +6,7 @@ from cms_core.base import sitemaps
 from cms_core.base.models import Article, Category, Page
 from cms_core.base.published import published_articles
 
-from . import blocks, contact, landing, logbook, tags  # noqa: F401  blocks and tags join the versions
+from . import blocks, contact, landing, logbook, speed, tags  # noqa: F401  blocks and tags join the versions
 from django.urls import path
 
 from .models import Invitation, LibraryImage, Message
@@ -137,5 +137,12 @@ def the_areas():
 
 from .ext import pages as extension_pages  # noqa: E402
 
+own.panel_urls(speed.panel_urls)
+own.panel_items(speed.panel_items, order=190)
 own.panel_urls(extension_pages.panel_urls)
+
+from . import seo_panel  # noqa: E402
+
+own.panel_urls(seo_panel.panel_urls)
+own.panel_items(seo_panel.panel_items, order=45)
 own.panel_items(extension_pages.panel_items, order=200)

@@ -1,4 +1,4 @@
-from . import content, reach, services, state
+from . import content, reach, services, speed, state
 
 
 class CmsMiddleware:
@@ -15,7 +15,7 @@ class CmsMiddleware:
     def process(self, request):
         response = services.maintenance_response(request)
         if response is None:
-            response = self.get_response(request)
+            response = speed.answer(request, self.get_response)
             if response.status_code == 404:
                 response = content.after_404(request, response)
         return reach.keep_address(request, response)

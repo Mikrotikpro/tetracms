@@ -1,0 +1,17 @@
+.assist,.assist-ready{min-width:0;overflow-wrap:anywhere}
+.assist{border:1px solid var(--ui-line);border-radius:12px;padding:16px 18px;margin:0 0 20px}
+.assist h3{margin:0 0 8px;font-size:1.05rem}.assist h4{margin:16px 0 6px;font-size:.95rem}
+.assist-score{font-weight:700;font-size:1.2rem;margin:0 0 8px;color:var(--ui-bad)}.assist-score[data-level=fair]{color:var(--ui-wait)}.assist-score[data-level=good]{color:var(--ui-ok)}
+.assist-score:empty,.assist-note:empty{display:none}
+.assist details{border-top:1px solid var(--ui-line);padding:8px 0}.assist summary{cursor:pointer;min-height:32px}
+.assist ul{margin:6px 0 0;padding:0}
+.assist li{list-style:none;position:relative;padding-inline-start:22px;line-height:1.8}
+.assist li::before{content:"✕";content:"✕" / "انجام نشده:";position:absolute;inset-inline-start:0;color:var(--ui-bad);font-weight:700}
+.assist li.ok::before{content:"✓";content:"✓" / "انجام شده:";color:var(--ui-ok)}
+.assist-search,.assist-social{background:#fff;color:#202124;border:1px solid #dadce0;border-radius:12px;padding:12px 16px;max-width:600px;font-family:Arial,Tahoma,sans-serif}
+.assist :is(u,b,span){overflow-wrap:anywhere}
+.assist-search u,.assist-social u{display:block;text-decoration:none;color:#4d5156;font-size:.82rem;direction:ltr;text-align:right}
+.assist-search b,.assist-social b{display:block;line-height:1.6}.assist-search b{color:#1a0dab;font-size:1.15rem;font-weight:400}
+.assist-search span,.assist-social span{display:block;color:#4d5156;font-size:.9rem}
+.assist-social img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:8px;margin:0 0 8px}
+.assist-ready{margin:0;padding:0}.assist-ready li{list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--ui-line)}

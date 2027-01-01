@@ -113,7 +113,10 @@ CACHES = {"default": (
     {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"} if DEBUG
     else {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache_table",
           "TIMEOUT": 900, "OPTIONS": {"MAX_ENTRIES": 100_000}}
-)}
+),
+    # Kept public pages (cms_core/speed.py), a minute at most. In the memory of each worker, apart from the counters above.
+    "pages": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "pages", "TIMEOUT": 60, "OPTIONS": {"MAX_ENTRIES": 200}},
+}
 
 AUTH_USER_MODEL = "academy.User"
 PASSWORD_HASHERS = [

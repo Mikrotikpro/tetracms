@@ -78,6 +78,12 @@ def pages_for_statistics(names):
     return names | {"courses", "course"}
 
 
+@on("speed.pages")
+def pages_to_keep(names):
+    """The same for every visitor without a session, see cms_core/speed.py. Lessons are not among them."""
+    return names | {"courses", "course"}
+
+
 @on("llms.sections")
 def courses_for_assistants(sections):
     """Before the articles."""

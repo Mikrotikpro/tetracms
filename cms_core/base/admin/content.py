@@ -16,7 +16,7 @@ from django.utils.text import Truncator
 from django.views.decorators.http import require_POST
 
 from cms_core import content_addresses as addresses
-from cms_core import blocks, tags
+from cms_core import blocks, seo_panel, tags
 from cms_core import content_history as history
 from cms_core import registry, rights
 from cms_core.admin_base import OwnRows, staff_who_may
@@ -192,6 +192,9 @@ class WritingAdmin(OwnRows, AddressAdmin, TextDate, ArticleTools, PersianNumbers
     class Media:
         css = {"all": ["panel/blocks.css"]}
         js = ["panel/content.js", "panel/blocks.js"]
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        return seo_panel.editor(request, super().changeform_view(request, object_id, form_url, extra_context))
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "author":

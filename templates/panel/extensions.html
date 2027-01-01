@@ -2,6 +2,11 @@
 {% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">خانهٔ پنل</a> &rsaquo; تنظیمات &rsaquo; افزونه‌ها</div>{% endblock %}
 {% block content_title %}<h1>افزونه‌ها</h1>{% endblock %}
 {% block content %}
+{% for item in builtin %}<section class="ui-card"><h2>{{ item.title }} <span class="ui-badge{% if item.on %} is-ok{% endif %}">{% if item.on %}روشن{% else %}خاموش{% endif %}</span></h2>
+<p>{{ item.help }}</p>
+<form method="post" action="{% url 'admin:extensions_switch' %}" class="ui-acts">{% csrf_token %}<input type="hidden" name="id" value="{{ item.id }}">{% if not item.on %}<input type="hidden" name="on" value="1">{% endif %}<button class="ui-btn">{% if item.on %}خاموش کردن{% else %}روشن کردن{% endif %}</button></form></section>
+{% endfor %}
+<h2>افزونه‌های نصب‌شده</h2>
 <div class="ui-note is-wait"><p><b>افزونه می‌تواند هر کاری که خود سایت می‌تواند انجام دهد.</b> نصب فقط از ترمینال سرور است؛ از پنل فقط روشن و خاموش می‌شود. خاموش کردن داده‌ها را پاک نمی‌کند. خاموش کردن صفحه‌ها و قلاب‌های افزونه را می‌بندد ولی کد آن هنوز بار می‌شود؛ برای توقف کامل کد، «حالت امن» را روی سرور روشن کنید (<span class="ui-ltr">manage.py extension safe on</span>).</p></div>
 {% if safe %}<div class="ui-note is-bad" role="alert"><p>حالت امن روشن است و هیچ افزونه‌ای اجرا نمی‌شود.</p></div>{% endif %}
 {% if dev %}<div class="ui-note is-bad" role="alert"><p>افزونهٔ بدون امضا هم اجرا می‌شود (<span class="ui-ltr">CMS_DEV_MODE=1</span> روی سرور). روی سایت واقعی خاموشش کنید.</p></div>{% endif %}
